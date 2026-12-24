@@ -103,10 +103,6 @@ const walls=[{x:250,y:160,w:260,h:150},{x:800,y:150,w:330,h:190},{x:300,y:760,w:
 const keys=new Set();let last=performance.now(),camera={x:0,y:0},activeDialog=false;
 function seeded(n){const v=Math.sin(n*127.1+311.7)*43758.5453;return v-Math.floor(v)}
 function onRoad(x,y){return (y>=470&&y<=640)||(x>=620&&x<=790)||(x>=1510&&y>=470&&y<=640)}
-function directionKey(f){
-  if(Math.abs(f.x)>Math.abs(f.y))return f.x<0?"left":"right";
-  return f.y<0?"up":"down";
-}
 function drawGrass(){
   ctx.fillStyle="#7f9a70";ctx.fillRect(0,0,worldW,worldH);
   for(let ty=0;ty<Math.ceil(worldH/TILE);ty++)for(let tx=0;tx<Math.ceil(worldW/TILE);tx++){
