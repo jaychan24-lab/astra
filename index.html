@@ -4,55 +4,94 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>失落的星界｜星河村</title>
 <style>
-:root{--ink:#f3f0df;--panel:rgba(18,31,39,.9);--gold:#f0d49b;--line:#a9a17d;--teal:#93c9c2}
+:root{--ink:#f4f0df;--panel:rgba(18,31,39,.94);--gold:#ead29a;--line:#b8a77e;--mint:#a6c8b5}
 *{box-sizing:border-box}
 html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101a20;color:var(--ink);font-family:system-ui,-apple-system,"Noto Sans TC",sans-serif}
 #wrap{position:relative;width:100%;height:100%;display:grid;place-items:center;background:radial-gradient(ellipse at center,#344c4b 0%,#15242b 72%,#0c151b 100%)}
-canvas{display:block;width:min(100vw,177.7778vh);height:min(56.25vw,100vh);image-rendering:pixelated;background:#7e9a70;box-shadow:0 16px 70px #0009;outline:1px solid #b4aa8270}
+canvas#game{display:block;width:min(100vw,177.7778vh);height:min(56.25vw,100vh);image-rendering:pixelated;background:#7f9a70;box-shadow:0 16px 70px #0009;outline:1px solid #b4aa8270}
 .hud{position:absolute;inset:0;pointer-events:none}
-.top{position:absolute;left:2.2%;top:3%;padding:13px 18px 12px 20px;border:1px solid #c4b68a88;border-radius:5px;background:linear-gradient(135deg,rgba(18,34,42,.94),rgba(28,48,50,.88));box-shadow:0 6px 24px #0005;min-width:270px;backdrop-filter:blur(8px)}
-.top:before{content:"✦";position:absolute;left:-8px;top:-9px;color:#e6cd91;font-size:18px;text-shadow:0 2px 7px #000}
-.title{font-weight:850;letter-spacing:.14em;font-size:clamp(15px,2vw,22px);color:#f2e5c5;text-shadow:0 2px 8px #0008}
-.sub{font-size:12px;letter-spacing:.04em;color:#c5d8ca;margin-top:5px}
-.actions{position:absolute;right:2.2%;top:3%;display:flex;gap:8px;pointer-events:auto}
+.top{position:absolute;left:2.2%;top:2.8%;width:300px;padding:12px 15px 13px 17px;border:1px solid #c4b68a99;border-radius:5px;background:linear-gradient(140deg,rgba(18,34,42,.96),rgba(28,48,50,.9));box-shadow:0 7px 26px #0006;backdrop-filter:blur(8px)}
+.brand-row{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+.title{font-weight:850;letter-spacing:.14em;font-size:20px;color:#f2e5c5;text-shadow:0 2px 8px #0008}
+.sub{font-size:10px;letter-spacing:.11em;color:#b7cbbd;margin-top:3px}
+.level{font-size:11px;color:#f0d79d;border:1px solid #a38f66;padding:3px 6px;white-space:nowrap}
+.status{display:grid;grid-template-columns:33px 1fr;gap:8px;align-items:center;margin-top:10px}
+.portrait-mini{width:32px;height:32px;border:1px solid #c6b486;background:linear-gradient(145deg,#7197a1,#263d4b);display:grid;place-items:center;color:#f2dbac;font-size:15px}
+.bars{display:grid;gap:5px}
+.barline{display:flex;align-items:center;gap:6px;font-size:10px;color:#e8e2cd}
+.bar{height:7px;flex:1;background:#121f23;border:1px solid #8c8a70;padding:1px}
+.bar>i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#9d423d,#e98d6c)}
+.bar.exp>i{background:linear-gradient(90deg,#9274b8,#d5b6e8)}
+.quest-panel{position:absolute;left:2.2%;top:17.5%;width:300px;padding:12px 14px 14px;border:1px solid #b9a87c;border-left:3px solid #d8bd83;border-radius:4px;background:linear-gradient(145deg,rgba(19,34,39,.92),rgba(33,49,46,.9));box-shadow:0 6px 22px #0005}
+.panel-kicker{font-size:9px;letter-spacing:.2em;color:#b7c8ad}
+.quest-title{font-size:14px;font-weight:750;color:#f1d9a7;margin:4px 0 9px}
+.quest-line{display:flex;gap:8px;align-items:flex-start;font-size:12px;line-height:1.6;color:#e5e3d1}
+.quest-bullet{color:#e7cb8f;font-size:14px;line-height:1.35}
+.quest-progress{font-size:10px;color:#aebfae;text-align:right;margin-top:6px}
+.minimap-panel{position:absolute;right:2.2%;top:2.8%;width:178px;padding:7px;border:1px solid #bca97d;background:linear-gradient(140deg,rgba(18,34,40,.96),rgba(28,47,48,.9));box-shadow:0 7px 25px #0006}
+.mini-head{display:flex;justify-content:space-between;align-items:center;color:#ecd7aa;font-size:11px;letter-spacing:.08em;padding:1px 3px 6px}
+.mini-head span{font-size:9px;color:#a9c7b8}
+#minimap{width:100%;height:auto;display:block;border:1px solid #718777;background:#7f9a70;image-rendering:pixelated}
+.mini-foot{font-size:9px;color:#bbcab6;text-align:right;padding:4px 2px 0}
+.actions{position:absolute;right:2.2%;top:22%;display:flex;gap:8px;pointer-events:auto}
 button{font:inherit;color:#f4ead2;background:linear-gradient(180deg,#38555a,#213c42);border:1px solid #bdad7d;border-radius:4px;padding:9px 16px;cursor:pointer;box-shadow:0 3px 10px #0004;transition:filter .15s,transform .15s}
 button:hover{filter:brightness(1.18);transform:translateY(-1px)}
 button:active{transform:translateY(1px)}
-.prompt{position:absolute;left:50%;bottom:11%;transform:translateX(-50%);background:linear-gradient(90deg,rgba(22,39,43,.94),rgba(31,52,51,.94));border:1px solid #cbb98c;border-radius:4px;padding:9px 20px;color:#f4e2b7;font-size:14px;letter-spacing:.04em;white-space:nowrap;box-shadow:0 4px 18px #0006}
-.controls{position:absolute;left:2.2%;bottom:2.2%;font-size:12px;color:#f3f0df;text-shadow:0 2px 5px #14201b;background:#182b2c90;padding:6px 10px;border-left:2px solid #cbb98c}
-.dialogue,.settings{pointer-events:auto;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(660px,91vw);background:linear-gradient(145deg,rgba(22,38,43,.98),rgba(30,47,48,.98));border:1px solid #c6b486;border-radius:5px;padding:22px 25px;box-shadow:0 18px 60px #000b}
+.prompt{position:absolute;left:50%;bottom:10%;transform:translateX(-50%);background:linear-gradient(90deg,rgba(22,39,43,.96),rgba(31,52,51,.96));border:1px solid #cbb98c;border-radius:4px;padding:9px 20px;color:#f4e2b7;font-size:13px;letter-spacing:.04em;white-space:nowrap;box-shadow:0 4px 18px #0007}
+.controls{position:absolute;left:2.2%;bottom:2.2%;font-size:11px;color:#f3f0df;text-shadow:0 2px 5px #14201b;background:#182b2caa;padding:7px 10px;border-left:2px solid #cbb98c}
+.dialogue,.settings{pointer-events:auto;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(660px,91vw);background:linear-gradient(145deg,rgba(22,38,43,.99),rgba(30,47,48,.99));border:1px solid #c6b486;border-radius:5px;padding:22px 25px;box-shadow:0 18px 60px #000c;z-index:20}
+.dialogue:before,.settings:before{content:"✦  ASTRA  ✦";display:block;color:#bca97c;font-size:9px;letter-spacing:.3em;margin-bottom:10px}
 .dialogue h2,.settings h2{margin:0 0 12px;color:#f1d8a4;font-size:21px;letter-spacing:.08em}
 .dialogue p{line-height:1.9;margin:0 0 16px;color:#f3eedf}
 .dialogue small{color:#b8c9bc}
 .settings label{display:flex;align-items:center;gap:10px;margin:15px 0}
 .settings p{line-height:1.7}
 #touch{position:absolute;left:3%;bottom:8%;display:none;pointer-events:auto;grid-template-columns:repeat(3,44px);grid-template-rows:repeat(2,44px);gap:4px}
-#touch button{padding:0;background:#1d383bd9;border-color:#d1bd8b}
-@media(pointer:coarse){#touch{display:grid}.controls{display:none}.prompt{bottom:25%}}
+#touch button{padding:0;background:#1d383be8;border-color:#d1bd8b}
+@media(max-width:760px){
+ .top{width:230px;padding:9px 10px}.title{font-size:16px}.sub{font-size:9px}
+ .quest-panel{display:none}
+ .minimap-panel{width:118px;right:2%;top:2%}
+ .mini-head{font-size:9px;padding-bottom:4px}.mini-foot{font-size:8px}
+ .actions{right:2%;top:19%}.actions button{padding:7px 10px;font-size:12px}
+ .prompt{bottom:23%;font-size:11px;padding:7px 10px;max-width:85vw;white-space:normal;text-align:center}
+ .controls{display:none}
+}
+@media(pointer:coarse){#touch{display:grid}}
 </style>
 </head>
 <body>
 <div id="wrap">
 <canvas id="game" width="1280" height="720" aria-label="失落的星界星河村遊戲畫面"></canvas>
 <div class="hud">
- <div class="top"><div class="title">失落的星界</div><div class="sub">第一章・星河村　｜　冒險者 Lv.1　HP 100 / 100</div></div>
- <div class="actions"><button id="settingsBtn">設定</button></div>
+ <div class="top">
+  <div class="brand-row"><div><div class="title">失落的星界</div><div class="sub">ASTRA · THE LOST REALM</div></div><div class="level">冒險者 Lv.01</div></div>
+  <div class="status"><div class="portrait-mini">✦</div><div class="bars">
+   <div class="barline"><span>HP</span><span>100 / 100</span><div class="bar"><i></i></div></div>
+   <div class="barline"><span>EXP</span><span>0%</span><div class="bar exp"><i style="width:3%"></i></div></div>
+  </div></div>
+  <div class="sub">第一章　・　星河村　・　安全區域</div>
+ </div>
+ <div class="quest-panel"><div class="panel-kicker">ADVENTURE LOG / 冒險紀錄</div><div class="quest-title">✧ 初來乍到</div><div class="quest-line"><span class="quest-bullet">◆</span><span>與村民交談，認識星河村。<br><span style="color:#b9c8b5">聽聽村民最近遇到的異象。</span></span></div><div class="quest-progress" id="questCount">探索進度　0 / 2</div></div>
+ <div class="minimap-panel"><div class="mini-head">星河村 <span>N ↑</span></div><canvas id="minimap" width="164" height="112"></canvas><div class="mini-foot" id="coord">座標 640, 440</div></div>
+ <div class="actions"><button id="settingsBtn">⚙ 設定</button></div>
  <div class="prompt" id="prompt">點擊地板格子移動</div>
- <div class="controls">點擊地板格子：自動移動　・　WASD / 方向鍵：備用移動　・　E：互動　・　Esc：設定</div>
+ <div class="controls">點擊地板格子：自動尋路　・　WASD / 方向鍵：備用移動　・　E：互動　・　Esc：設定</div>
  <div id="dialogue" class="dialogue"><h2 id="speaker"></h2><p id="line"></p><small>按 E、Enter 或點擊「繼續」關閉</small><div style="text-align:right;margin-top:12px"><button id="closeDialogue">繼續</button></div></div>
- <div id="settings" class="settings"><h2>遊戲設定</h2><label><input type="checkbox" id="fullscreen"> 全螢幕</label><label>移動速度 <input type="range" id="speed" min="120" max="340" value="220"></label><p style="color:#b9ced8;font-size:13px">畫面會依瀏覽器視窗自動縮放。更多音量、操作與畫質設定將逐步加入。</p><div style="text-align:right"><button id="closeSettings">返回遊戲</button></div></div>
+ <div id="settings" class="settings"><h2>遊戲設定</h2><label><input type="checkbox" id="fullscreen"> 全螢幕</label><label>移動速度 <input type="range" id="speed" min="120" max="340" value="220"></label><p style="color:#b9ced8;font-size:13px">畫面會依瀏覽器視窗自動縮放，點擊地板即可自動尋路。</p><div style="text-align:right"><button id="closeSettings">返回遊戲</button></div></div>
  <div id="touch"><span></span><button data-dir="up">▲</button><span></span><button data-dir="left">◀</button><button data-dir="down">▼</button><button data-dir="right">▶</button></div>
 </div></div>
 <script>
 (()=>{
 const canvas=document.getElementById('game'),ctx=canvas.getContext('2d');
+const miniCanvas=document.getElementById('minimap'),miniCtx=miniCanvas.getContext('2d');
 const prompt=document.getElementById('prompt'),dialogue=document.getElementById('dialogue'),settings=document.getElementById('settings');
 const W=1280,H=720,worldW=1900,worldH=1200,TILE=48;
-const player={x:640,y:440,r:12,speed:220,facing:{x:0,y:1}};
+const player={x:640,y:440,r:12,speed:220,facing:{x:0,y:1},moving:false};
 let movePath=[],hoverTile=null,visualClock=0;
 const npcs=[
-{x:720,y:380,name:'村民・米菈',text:'最近夜裡的星光變得很奇怪……村外的古老遺跡，似乎又有光芒了。'},
-{x:1130,y:650,name:'見習守衛・洛恩',text:'村外有魔物出沒。先熟悉移動方式，再從東側道路離開村莊吧。'}
+{x:720,y:380,name:'村民・米菈',kind:'mira',met:false,text:'最近夜裡的星光變得很奇怪……村外的古老遺跡，似乎又有光芒了。'},
+{x:1130,y:650,name:'見習守衛・洛恩',kind:'guard',met:false,text:'村外有魔物出沒。先熟悉移動方式，再從東側道路離開村莊吧。'}
 ];
 const buildings=[
 {x:250,y:160,w:260,h:150,c:'#a77d62',name:'村長家'},
@@ -64,6 +103,10 @@ const walls=[{x:250,y:160,w:260,h:150},{x:800,y:150,w:330,h:190},{x:300,y:760,w:
 const keys=new Set();let last=performance.now(),camera={x:0,y:0},activeDialog=false;
 function seeded(n){const v=Math.sin(n*127.1+311.7)*43758.5453;return v-Math.floor(v)}
 function onRoad(x,y){return (y>=470&&y<=640)||(x>=620&&x<=790)||(x>=1510&&y>=470&&y<=640)}
+function directionKey(f){
+  if(Math.abs(f.x)>Math.abs(f.y))return f.x<0?"left":"right";
+  return f.y<0?"up":"down";
+}
 function drawGrass(){
   ctx.fillStyle="#7f9a70";ctx.fillRect(0,0,worldW,worldH);
   for(let ty=0;ty<Math.ceil(worldH/TILE);ty++)for(let tx=0;tx<Math.ceil(worldW/TILE);tx++){
@@ -159,6 +202,37 @@ function drawVillageDecor(){
     for(let i=0;i<3;i++){ctx.fillStyle=i%2?"#638c65":"#d5bd83";ctx.fillRect(b.x+32+i*13,b.y+b.h+28,7,4)}
   });
 }
+function drawAmbientParticles(){
+  for(let i=0;i<18;i++){
+    const x=(i*127+visualClock*(9+i%4)*((i%2)?1:-1)+worldW*2)%worldW;
+    const y=(i*73+Math.sin(visualClock*.65+i*2)*25+worldH)%worldH;
+    if(onRoad(x,y))continue;
+    ctx.globalAlpha=.22+.24*(.5+.5*Math.sin(visualClock*2+i));
+    ctx.fillStyle=i%3===0?"#f3d8b9":(i%3===1?"#e4c68c":"#d4e0bd");
+    ctx.fillRect(Math.round(x),Math.round(y),3,2);
+  }
+  ctx.globalAlpha=1;
+}
+function drawMinimap(){
+  if(!miniCtx)return;
+  const mw=miniCanvas.width,mh=miniCanvas.height;
+  miniCtx.clearRect(0,0,mw,mh);miniCtx.fillStyle="#7c986e";miniCtx.fillRect(0,0,mw,mh);
+  miniCtx.fillStyle="#b7a47b";miniCtx.fillRect(0,mh*.39,mw,mh*.15);miniCtx.fillRect(mw*.32,0,mw*.09,mh);
+  miniCtx.fillStyle="#568d8b";miniCtx.beginPath();miniCtx.ellipse(mw*.75,mh*.19,mw*.105,mh*.10,0,0,Math.PI*2);miniCtx.fill();
+  miniCtx.fillStyle="#8d795d";
+  miniCtx.fillRect(mw*.13,mh*.11,mw*.15,mh*.13);miniCtx.fillRect(mw*.44,mh*.10,mw*.18,mh*.17);
+  miniCtx.fillRect(mw*.16,mh*.70,mw*.20,mh*.16);miniCtx.fillRect(mw*.59,mh*.75,mw*.20,mh*.16);
+  miniCtx.fillStyle="#44634b";
+  [[.08,.15],[.09,.55],[.50,.06],[.90,.34],[.89,.78],[.47,.93],[.73,.91]].forEach(p=>{miniCtx.fillRect(p[0]*mw,p[1]*mh,5,5)});
+  const px=player.x/worldW*mw,py=player.y/worldH*mh;
+  miniCtx.fillStyle="#f2dba1";miniCtx.beginPath();miniCtx.arc(px,py,4,0,Math.PI*2);miniCtx.fill();
+  miniCtx.strokeStyle="#fff5d6";miniCtx.lineWidth=1;miniCtx.beginPath();miniCtx.arc(px,py,6,0,Math.PI*2);miniCtx.stroke();
+  const c=document.getElementById("coord");if(c)c.textContent="座標　"+Math.round(player.x)+", "+Math.round(player.y);
+}
+function updateQuestUI(){
+  const count=npcs.filter(n=>n.met).length,el=document.getElementById("questCount");
+  if(el)el.textContent="探索進度　"+count+" / 2";
+}
 function drawBuilding(b){
   const x=b.x,y=b.y,w=b.w,h=b.h;
   // Ground shadow and stone foundation
@@ -206,54 +280,94 @@ function drawBuilding(b){
   ctx.fillStyle="#e6d29f";ctx.fillRect(x+w/2-39,y+61,78,18);
   ctx.fillStyle="#5a4938";ctx.font="bold 13px sans-serif";ctx.textAlign="center";ctx.fillText(b.name,x+w/2,y+75);ctx.textAlign="left";
 }
+function directionKey(f){
+  if(Math.abs(f.x)>Math.abs(f.y))return f.x<0?"left":"right";
+  return f.y<0?"up":"down";
+}
+function drawCharacter(x,y,kind,facing,moving){
+  const t=visualClock,step=moving?Math.sin(t*14):Math.sin(t*2.2)*.18;
+  const bob=moving?Math.abs(Math.sin(t*14))*1.4:Math.sin(t*2.2)*.5;
+  const front=facing==="down",back=facing==="up",side=facing==="left"||facing==="right";
+  const flip=facing==="left";
+  const palette=kind==="player"
+    ?{hair:"#3b3337",skin:"#f0cba5",coat:"#3f5f70",light:"#729dad",dark:"#263f4d",accent:"#d9c18c",boot:"#343b43"}
+    :kind==="mira"
+    ?{hair:"#704a3e",skin:"#f1cdaa",coat:"#4d8278",light:"#91b5a0",dark:"#365e59",accent:"#e6d6ad",boot:"#51433a"}
+    :{hair:"#4a413c",skin:"#e9c39c",coat:"#52677e",light:"#89a1b8",dark:"#34495f",accent:"#e0c27e",boot:"#343a41"};
+  ctx.save();ctx.translate(Math.round(x),Math.round(y+bob));if(flip)ctx.scale(-1,1);
+  // Ground shadow
+  ctx.fillStyle="#1e302866";ctx.fillRect(-14,24,28,5);
+  // Feet animate in alternate steps
+  const stride=moving?Math.round(step*2):0;
+  ctx.fillStyle=palette.boot;
+  ctx.fillRect(-9+stride,18,7,10);ctx.fillRect(3-stride,18,7,10);
+  ctx.fillStyle="#bca47e";ctx.fillRect(-10+stride,26,9,4);ctx.fillRect(2-stride,26,9,4);
+  // Back cloak / tunic
+  ctx.fillStyle=palette.dark;ctx.fillRect(-13,0,26,21);
+  ctx.fillStyle=palette.coat;ctx.fillRect(-11,2,22,17);
+  ctx.fillStyle=palette.light;ctx.fillRect(-8,4,16,10);
+  ctx.fillStyle=palette.accent;ctx.fillRect(-2,3,4,16);
+  // Arms and sleeves
+  ctx.fillStyle=palette.dark;ctx.fillRect(-16,5,5,13);ctx.fillRect(11,5,5,13);
+  ctx.fillStyle=palette.light;ctx.fillRect(-16,8,5,6);ctx.fillRect(11,8,5,6);
+  // Shoulder cape, differentiated for each character
+  if(kind==="player"){
+    ctx.fillStyle="#263f50";ctx.fillRect(-13,12,26,8);ctx.fillStyle="#91b8c1";ctx.fillRect(-12,13,24,3);
+    ctx.fillStyle="#d7bc83";ctx.fillRect(-3,6,6,5);
+    ctx.fillStyle="#866b49";ctx.fillRect(10,10,7,9);
+  }else if(kind==="mira"){
+    ctx.fillStyle="#d5c49a";ctx.fillRect(-12,17,24,4);ctx.fillStyle="#dcb18c";ctx.fillRect(-3,18,6,4);
+  }else{
+    ctx.fillStyle="#d0b36e";ctx.fillRect(-14,2,28,4);ctx.fillStyle="#e9d498";ctx.fillRect(-3,4,6,9);
+  }
+  // Head silhouette and directional face
+  if(back){
+    ctx.fillStyle=palette.hair;ctx.fillRect(-11,-17,22,19);ctx.fillRect(-13,-11,26,10);
+    ctx.fillStyle=kind==="mira"?"#8c5a48":"#665249";ctx.fillRect(-8,-14,16,7);
+  }else{
+    ctx.fillStyle=palette.hair;ctx.fillRect(-11,-17,22,10);ctx.fillRect(-13,-12,5,12);ctx.fillRect(8,-12,5,12);
+    ctx.fillStyle=palette.skin;ctx.fillRect(-9,-12,18,17);
+    if(front){
+      ctx.fillStyle=palette.hair;ctx.fillRect(-9,-15,18,5);ctx.fillRect(-8,-11,4,3);ctx.fillRect(4,-11,4,3);
+      ctx.fillStyle="#3e3936";ctx.fillRect(-6,-5,3,3);ctx.fillRect(3,-5,3,3);
+      ctx.fillStyle="#fff0d5";ctx.fillRect(-5,-6,1,1);ctx.fillRect(4,-6,1,1);
+    }else{
+      ctx.fillStyle=palette.hair;ctx.fillRect(-10,-14,8,16);ctx.fillRect(2,-14,8,16);
+      ctx.fillStyle="#5b463d";ctx.fillRect(-2,-8,4,8);
+    }
+  }
+  // Hair ornament / guard crest
+  if(kind==="mira"){ctx.fillStyle="#e7d7a8";ctx.fillRect(7,-15,5,4);ctx.fillRect(9,-18,2,4)}
+  if(kind==="guard"){ctx.fillStyle="#d8c17f";ctx.fillRect(-4,-20,8,5);ctx.fillStyle="#8fa7b7";ctx.fillRect(-8,-18,16,4)}
+  if(kind==="player"){ctx.fillStyle="#a7c8ce";ctx.fillRect(7,-15,4,4)}
+  ctx.restore();
+}
 function drawNpc(n){
-  const x=Math.round(n.x),y=Math.round(n.y);
-  const isMira=n.name.indexOf("米菈")>=0;
-  // Contact shadow
-  ctx.fillStyle="#24372c66";ctx.fillRect(x-15,y+24,30,6);
-  // Boots and legs
-  ctx.fillStyle="#493d38";ctx.fillRect(x-9,y+18,7,12);ctx.fillRect(x+3,y+18,7,12);
-  ctx.fillStyle="#d2b78e";ctx.fillRect(x-11,y+27,10,5);ctx.fillRect(x+2,y+27,10,5);
-  // Outfit
-  ctx.fillStyle=isMira?"#567f78":"#55677f";ctx.fillRect(x-13,y+1,26,21);
-  ctx.fillStyle=isMira?"#86b2a0":"#8299b3";ctx.fillRect(x-10,y+4,20,13);
-  ctx.fillStyle="#e0c995";ctx.fillRect(x-3,y+4,6,15);
-  // Head, hair and face
-  ctx.fillStyle="#9a674e";ctx.fillRect(x-10,y-15,20,19);
-  ctx.fillStyle=isMira?"#694b40":"#4b403b";ctx.fillRect(x-12,y-17,24,9);
-  ctx.fillRect(x-12,y-10,5,9);ctx.fillRect(x+7,y-10,5,9);
-  ctx.fillStyle="#f1d2ad";ctx.fillRect(x-8,y-11,16,15);
-  ctx.fillStyle="#3d3833";ctx.fillRect(x-5,y-5,3,3);ctx.fillRect(x+3,y-5,3,3);
-  ctx.fillStyle="#fff4d9";ctx.font="14px sans-serif";ctx.textAlign="center";ctx.fillText(n.name,x,y-29);ctx.textAlign="left";
+  drawCharacter(n.x,n.y,n.kind||"guard",directionKey({x:0,y:1}),false);
+  ctx.save();ctx.textAlign="center";ctx.font="14px sans-serif";
+  const label=n.name,w=ctx.measureText(label).width+18;
+  ctx.fillStyle="#1c302be0";ctx.fillRect(n.x-w/2,n.y-48,w,21);
+  ctx.strokeStyle="#d9c58e";ctx.lineWidth=1;ctx.strokeRect(n.x-w/2,n.y-48,w,21);
+  ctx.fillStyle="#f5e8c8";ctx.fillText(label,n.x,n.y-33);
+  if(!n.met){const pulse=1+Math.sin(visualClock*4)*.12;ctx.translate(n.x,n.y-61);ctx.scale(pulse,pulse);
+    ctx.fillStyle="#e2c17b";ctx.beginPath();ctx.arc(0,0,8,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle="#493e2f";ctx.font="bold 12px sans-serif";ctx.fillText("!",0,4)}
+  ctx.restore();
 }
 function drawPlayer(){
-  const x=Math.round(player.x),y=Math.round(player.y);
-  // Shadow
-  ctx.fillStyle="#20352c77";ctx.fillRect(x-16,y+23,32,7);
-  // Boots
-  ctx.fillStyle="#35414a";ctx.fillRect(x-10,y+18,8,12);ctx.fillRect(x+3,y+18,8,12);
-  ctx.fillStyle="#b39a75";ctx.fillRect(x-11,y+27,10,5);ctx.fillRect(x+2,y+27,10,5);
-  // Cloak and tunic
-  ctx.fillStyle="#3a5260";ctx.fillRect(x-14,y+1,28,22);
-  ctx.fillStyle="#5d91a0";ctx.fillRect(x-11,y+4,22,15);
-  ctx.fillStyle="#d5bc8b";ctx.fillRect(x-3,y+3,6,18);
-  ctx.fillStyle="#344b52";ctx.fillRect(x-15,y+16,30,5);
-  // Arms
-  ctx.fillStyle="#d7b18b";ctx.fillRect(x-17,y+6,5,12);ctx.fillRect(x+12,y+6,5,12);
-  // Hair and face
-  ctx.fillStyle="#3d3434";ctx.fillRect(x-11,y-17,22,11);ctx.fillRect(x-13,y-12,5,10);ctx.fillRect(x+8,y-12,5,10);
-  ctx.fillStyle="#efd0aa";ctx.fillRect(x-9,y-12,18,17);
-  ctx.fillStyle="#3b3432";ctx.fillRect(x-6,y-6,3,3);ctx.fillRect(x+3,y-6,3,3);
-  // Small shoulder satchel
-  ctx.fillStyle="#8a6848";ctx.fillRect(x+10,y+9,8,10);ctx.fillStyle="#d6b783";ctx.fillRect(x+12,y+11,4,3);
+  drawCharacter(player.x,player.y,"player",directionKey(player.facing),player.moving);
+  // Gentle star mark under the player while moving
+  if(player.moving){
+    const pulse=.45+.35*(.5+.5*Math.sin(visualClock*8));
+    ctx.globalAlpha=pulse;ctx.strokeStyle="#e7d6a6";ctx.lineWidth=1.5;
+    ctx.beginPath();ctx.ellipse(player.x,player.y+29,13,3,0,0,Math.PI*2);ctx.stroke();ctx.globalAlpha=1;
+  }
 }
 function draw(){
   ctx.clearRect(0,0,W,H);ctx.save();ctx.imageSmoothingEnabled=false;ctx.translate(-camera.x,-camera.y);
-  drawGrass();
-  drawRoads();
-  drawPond();
-  drawVillageDecor();
+  drawGrass();drawRoads();drawPond();drawVillageDecor();
   buildings.forEach(drawBuilding);
+  drawAmbientParticles();
   ctx.strokeStyle="#d5c28d";ctx.lineWidth=5;ctx.strokeRect(1680,520,140,150);
   ctx.strokeStyle="#6c8578";ctx.lineWidth=2;ctx.strokeRect(1687,527,126,136);
   ctx.fillStyle="#f5e7bf";ctx.font="bold 18px sans-serif";ctx.textAlign="center";ctx.fillText("前往星河平原",1750,505);ctx.textAlign="left";
@@ -265,14 +379,13 @@ function draw(){
     ctx.strokeStyle="#f2d993";ctx.lineWidth=2;ctx.strokeRect(Math.floor(end.x/TILE)*TILE+3,Math.floor(end.y/TILE)*TILE+3,TILE-6,TILE-6);
   }
   if(hoverTile){ctx.fillStyle="#eef4d82b";ctx.fillRect(hoverTile.x,hoverTile.y,TILE,TILE);ctx.strokeStyle="#e6dfb0aa";ctx.lineWidth=1;ctx.strokeRect(hoverTile.x,hoverTile.y,TILE,TILE)}
-  drawPlayer();
-  ctx.restore();
+  drawPlayer();ctx.restore();drawMinimap();
 }
 function nearestNpc(){let found=null,best=76;for(const n of npcs){const d=Math.hypot(player.x-n.x,player.y-n.y);if(d<best){best=d;found=n}}return found}
 function showDialogue(name,text){activeDialog=true;document.getElementById('speaker').textContent=name;document.getElementById('line').textContent=text;dialogue.style.display='block'}
 function closeDialogue(){activeDialog=false;dialogue.style.display='none'}
 function openSettings(){settings.style.display=settings.style.display==='block'?'none':'block'}
-function interact(){if(activeDialog){closeDialogue();return}const n=nearestNpc();if(n)showDialogue(n.name,n.text);else if(player.x>1680&&player.x<1820&&player.y>520&&player.y<670)showDialogue('星河村','通往星河平原的道路尚未開放。下一個版本將接上村外地圖與戰鬥入口。')}
+function interact(){if(activeDialog){closeDialogue();return}const n=nearestNpc();if(n){n.met=true;updateQuestUI();showDialogue(n.name,n.text)}else if(player.x>1680&&player.x<1820&&player.y>520&&player.y<670)showDialogue('星河村','通往星河平原的道路尚未開放。下一個版本將接上村外地圖與戰鬥入口。')}
 function collides(x,y){const r=10;if(x<20||y<20||x>worldW-20||y>worldH-20)return true;return walls.some(b=>x+r>b.x&&x-r<b.x+b.w&&y+r>b.y&&y-r<b.y+b.h)}
 function tileCenter(tx,ty){return {x:tx*TILE+TILE/2,y:ty*TILE+TILE/2}}
 function tileBlocked(tx,ty){const x=tx*TILE+TILE/2,y=ty*TILE+TILE/2;if(tx<0||ty<0||x>worldW||y>worldH)return true;const r=13;return walls.some(b=>x+r>b.x&&x-r<b.x+b.w&&y+r>b.y&&y-r<b.y+b.h)}
@@ -287,12 +400,33 @@ canvas.addEventListener('pointermove',e=>{const rect=canvas.getBoundingClientRec
 canvas.addEventListener('pointerleave',()=>hoverTile=null);
 canvas.addEventListener('pointerdown',e=>{if(e.button!==0)return;const rect=canvas.getBoundingClientRect(),sx=(e.clientX-rect.left)*W/rect.width,sy=(e.clientY-rect.top)*H/rect.height;setClickDestination(sx,sy)});
 function update(dt){
- visualClock+=dt;
- if(activeDialog||settings.style.display==='block')return;let dx=0,dy=0;if(keys.has('w')||keys.has('arrowup'))dy--;if(keys.has('s')||keys.has('arrowdown'))dy++;if(keys.has('a')||keys.has('arrowleft'))dx--;if(keys.has('d')||keys.has('arrowright'))dx++;
- if(dx||dy){movePath=[];const len=Math.hypot(dx,dy);dx/=len;dy/=len;player.facing={x:dx,y:dy};const nx=player.x+dx*player.speed*dt,ny=player.y+dy*player.speed*dt;if(!collides(nx,player.y))player.x=nx;if(!collides(player.x,ny))player.y=ny}
- else if(movePath.length){const target=movePath[0],vx=target.x-player.x,vy=target.y-player.y,dist=Math.hypot(vx,vy);if(dist<3){player.x=target.x;player.y=target.y;movePath.shift()}else{const step=Math.min(dist,player.speed*dt),nx=player.x+vx/dist*step,ny=player.y+vy/dist*step;if(!collides(nx,player.y))player.x=nx;if(!collides(player.x,ny))player.y=ny;player.facing={x:vx/dist,y:vy/dist}}}
- camera.x=Math.max(0,Math.min(worldW-W,player.x-W/2));camera.y=Math.max(0,Math.min(worldH-H,player.y-H/2));const n=nearestNpc();
- prompt.textContent=n?'按 E 與 '+n.name+' 交談':((player.x>1680&&player.x<1820&&player.y>520&&player.y<670)?'按 E 查看星河村東側道路':'點擊地板格子移動　・　E 互動');
+  visualClock+=dt;player.moving=false;
+  if(activeDialog||settings.style.display==='block')return;
+  let dx=0,dy=0;
+  if(keys.has('w')||keys.has('arrowup'))dy--;
+  if(keys.has('s')||keys.has('arrowdown'))dy++;
+  if(keys.has('a')||keys.has('arrowleft'))dx--;
+  if(keys.has('d')||keys.has('arrowright'))dx++;
+  if(dx||dy){
+    movePath=[];const len=Math.hypot(dx,dy);dx/=len;dy/=len;player.facing={x:dx,y:dy};
+    const nx=player.x+dx*player.speed*dt,ny=player.y+dy*player.speed*dt;
+    if(!collides(nx,player.y))player.x=nx;
+    if(!collides(player.x,ny))player.y=ny;
+    player.moving=true;
+  }else if(movePath.length){
+    const target=movePath[0],vx=target.x-player.x,vy=target.y-player.y,dist=Math.hypot(vx,vy);
+    if(dist<3){player.x=target.x;player.y=target.y;movePath.shift()}
+    else{
+      const step=Math.min(dist,player.speed*dt),nx=player.x+vx/dist*step,ny=player.y+vy/dist*step;
+      if(!collides(nx,player.y))player.x=nx;
+      if(!collides(player.x,ny))player.y=ny;
+      player.facing={x:vx/dist,y:vy/dist};player.moving=true;
+    }
+  }
+  camera.x=Math.max(0,Math.min(worldW-W,player.x-W/2));
+  camera.y=Math.max(0,Math.min(worldH-H,player.y-H/2));
+  const n=nearestNpc();
+  prompt.textContent=n?'按 E 與 '+n.name+' 交談':((player.x>1680&&player.x<1820&&player.y>520&&player.y<670)?'按 E 查看星河村東側道路':'點擊地板格子移動　・　E 互動');
 }
 function loop(now){const dt=Math.min((now-last)/1000,.04);last=now;update(dt);draw();requestAnimationFrame(loop)}
 window.addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(['arrowup','arrowdown','arrowleft','arrowright',' '].includes(k))e.preventDefault();keys.add(k);if(['e','enter',' '].includes(k)&&!e.repeat)interact();if(k==='escape')openSettings()});
