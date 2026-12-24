@@ -4,15 +4,52 @@ signal interact_requested
 
 @export var move_speed: float = 220.0
 var facing: Vector2 = Vector2.DOWN
+var _path: PackedVector2Array = PackedVector2Array()
+var _path_index: int = 0
 
-func _physics_process(_delta: float) -> void:
-    var input_dir := Input.get_vector("move_left", "move_right", "move_up", "move_down")
-    if input_dir.length() > 0.05:
-        facing = input_dir.normalized()
-    velocity = input_dir * move_speed
-    move_and_slide()
+func _physics_process(delta: float) -> void:
+    if _path_index < _path.size():
+        var destination := _path[_path_index]
+        var offset := destination - global_position
+        if offset.length() <= maxf(move_speed * delta, 2.0):
+            global_position = destination
+            _path_index += 1
+            if _path_index >= _path.size():
+                _path = PackedVector2Array()
+                _path_index = 0
+                velocity = Vector2.ZERO
+                queue_redraw()
+                return
+            destination = _path[_path_index]
+            offset = destination - global_position
+        velocity = offset.normalized() * move_speed
+        if velocity.length_squared() > 0.0:
+            facing = velocity.normalized()
+        move_and_slide()
+        if get_slide_collision_count() > 0:
+            # Navigation already routes around walls; stop safely if physics finds an unexpected blocker.
+            _path = PackedVector2Array()
+            _path_index = 0
+            velocity = Vector2.ZERO
+            queue_redraw()
+    else:
+        velocity = Vector2.ZERO
+
     if Input.is_action_just_pressed("interact"):
         interact_requested.emit()
+
+func set_move_path(points: PackedVector2Array) -> void:
+    _path = points
+    _path_index = 0
+    if not _path.is_empty() and global_position.distance_to(_path[0]) < 2.0:
+        _path_index = 1
+    if _path_index >= _path.size():
+        _path = PackedVector2Array()
+        _path_index = 0
+    queue_redraw()
+
+func is_moving() -> bool:
+    return _path_index < _path.size()
 
 func _draw() -> void:
     # Temporary modern-anime pixel-art style placeholder; replaceable by sprite assets.

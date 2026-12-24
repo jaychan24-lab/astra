@@ -13,11 +13,12 @@ func _ready() -> void:
 func _build_hud() -> void:
     var root := Control.new()
     root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+    root.mouse_filter = Control.MOUSE_FILTER_IGNORE
     add_child(root)
 
     var top_panel := Panel.new()
-    top_panel.position = Vector2(20, 18)
-    top_panel.size = Vector2(410, 86)
+    top_panel.position = Vector2(20, 20)
+    top_panel.size = Vector2(680, 100)
     top_panel.add_theme_stylebox_override("panel", _panel_style(Color(0.035, 0.075, 0.12, 0.9)))
     root.add_child(top_panel)
 
@@ -66,7 +67,7 @@ func _build_hud() -> void:
     controls.offset_top = -38
     controls.offset_right = 650
     controls.offset_bottom = -12
-    controls.text = "移動：WASD / 方向鍵     互動：E"
+    controls.text = "點擊／觸控地板移動　靠近角色後按 E 互動"
     controls.add_theme_color_override("font_color", Color("#edf5ed"))
     controls.add_theme_font_size_override("font_size", 15)
     root.add_child(controls)
@@ -76,8 +77,8 @@ func _build_hud() -> void:
     dialogue_panel.anchor_right = 0.5
     dialogue_panel.anchor_top = 1.0
     dialogue_panel.anchor_bottom = 1.0
-    dialogue_panel.offset_left = -390
-    dialogue_panel.offset_right = 390
+    dialogue_panel.offset_left = -336
+    dialogue_panel.offset_right = 336
     dialogue_panel.offset_top = -205
     dialogue_panel.offset_bottom = -35
     dialogue_panel.visible = false
@@ -92,7 +93,7 @@ func _build_hud() -> void:
 
     dialogue_text = Label.new()
     dialogue_text.position = Vector2(22, 52)
-    dialogue_text.size = Vector2(730, 82)
+    dialogue_text.size = Vector2(625, 82)
     dialogue_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
     dialogue_text.add_theme_font_size_override("font_size", 18)
     dialogue_text.add_theme_color_override("font_color", Color("#edf6ff"))
