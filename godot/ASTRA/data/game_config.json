@@ -1,0 +1,17 @@
+{
+  "project": "ASTRA: The Lost Realm",
+  "chapter": "第一章：星河村",
+  "art_direction": "現代日系像素風",
+  "camera": "top-down",
+  "resolution_policy": "responsive",
+  "base_viewport": [
+    1280,
+    720
+  ],
+  "player": {
+    "starting_level": 1,
+    "starting_hp": 100,
+    "move_speed": 220
+  },
+  "notes": "此檔為資料整理起點；正式遊戲數值仍以已確認設計規則為準。"
+}
