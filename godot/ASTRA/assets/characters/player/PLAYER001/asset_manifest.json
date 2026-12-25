@@ -1,6 +1,6 @@
 {
   "id": "PLAYER001",
-  "status": "layout_defined_art_pending",
+  "status": "sword_shield_idle_walk_in_game_dagger_pending",
   "reference_only": [
     "res://references/characters/PLAYER001_Swordsman_Animation_Reference_v01",
     "res://references/characters/PLAYER001_Swordsman_IdleWalk_Layout_v02.png"

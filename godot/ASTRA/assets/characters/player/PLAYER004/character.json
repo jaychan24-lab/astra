@@ -13,8 +13,8 @@
     "main_hand": ["staff"],
     "off_hand": ["magic_book", "talisman"]
   },
-  "reference_review": "Filename and written PLAYER004 identity say male; the image visually appears to depict a long-haired female. Mapping requires user decision.",
+  "reference_review": "Resolved 2026-12-25 with user approval: the PLAYER003 and PLAYER004 concept images were swapped. This file now shows the short-haired male staff mage.",
   "animation_spec": "res://assets/characters/player/animation_spec.md",
-  "asset_status": "architecture_ready_reference_identity_conflict",
+  "asset_status": "architecture_ready_sprite_art_pending",
   "integrated_into_active_player": false
 }

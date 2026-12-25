@@ -1,6 +1,6 @@
 extends "res://scripts/world/village_controller.gd"
 
-const CHARACTER_ATLAS := "res://assets/characters/npcs/village_characters_temporary.png"
+const NPC_SPRITE := "res://assets/characters/npcs/village_64/%s_idle_front_64x64_v01.png"
 const QUEST_PATH := "res://data/quests/star_river_intro.json"
 const QuestTracker := preload("res://scripts/systems/quest_tracker.gd")
 
@@ -35,6 +35,7 @@ func _interact_with_npc(item: Dictionary) -> void:
 	if lines.is_empty():
 		lines = [item["dialogue"]]
 	_pending_npc = {}
+	player.facing = player.global_position.direction_to(item["node"].global_position)
 	npc_interaction_requested.emit(npc_id, str(item["role"]))
 	hud.show_dialogue_lines(str(item["name"]), lines, npc_id)
 
@@ -75,7 +76,7 @@ func _build_quest_marker() -> Node2D:
 	# Drawn as shapes because the bundled font is only loaded by the HUD.
 	var marker := Node2D.new()
 	marker.name = "QuestMarker"
-	marker.position = Vector2(0, -32)
+	marker.position = Vector2(0, -70)
 	for part in [
 		[Color("#111a30"), [Vector2(0, -15), Vector2(13, 0), Vector2(0, 15), Vector2(-13, 0)]],
 		[Color("#ffe08a"), [Vector2(0, -12), Vector2(10, 0), Vector2(0, 12), Vector2(-10, 0)]],
@@ -132,37 +133,37 @@ func _npc_data() -> Array:
 	return [
 		{
 			"id": "quest_elder", "role": "quest", "name": "星河長老",
-			"position": Vector2(928, 560), "sprite_cell": Vector2i(1, 0),
+			"position": Vector2(928, 560), "sprite": NPC_SPRITE % "quest_elder",
 			"dialogue": "星象正沿著古老的軌跡移動。先在村裡熟悉環境，再決定下一步吧。"
 		},
 		{
 			"id": "village_guard", "role": "quest", "name": "巡守・青岑",
-			"position": Vector2(1088, 672), "sprite_cell": Vector2i(2, 0),
+			"position": Vector2(1088, 672), "sprite": NPC_SPRITE % "village_guard",
 			"dialogue": "東側石道通往星林。村外入口已標記，森林探索會在後續版本開放。"
 		},
 		{
 			"id": "weapon_shop", "role": "shop_weapon", "name": "兵器舖・鐵禾",
-			"position": Vector2(1472, 368), "sprite_cell": Vector2i(3, 0),
+			"position": Vector2(1472, 368), "sprite": NPC_SPRITE % "weapon_shop",
 			"dialogue": "兵器舖介面預留完成，商品與購買流程將在裝備系統階段加入。"
 		},
 		{
 			"id": "armor_shop", "role": "shop_armor", "name": "衣甲舖・青鈴",
-			"position": Vector2(1792, 384), "sprite_cell": Vector2i(4, 0),
+			"position": Vector2(1792, 384), "sprite": NPC_SPRITE % "armor_shop",
 			"dialogue": "衣甲舖介面預留完成，裝備內容將在後續系統階段加入。"
 		},
 		{
 			"id": "material_shop", "role": "shop_materials", "name": "山貨舖・禾田",
-			"position": Vector2(1472, 576), "sprite_cell": Vector2i(5, 0),
+			"position": Vector2(1472, 576), "sprite": NPC_SPRITE % "material_shop",
 			"dialogue": "材料舖介面預留完成，採集與材料交易尚未開放。"
 		},
 		{
 			"id": "gardener", "role": "life", "name": "花匠・小滿",
-			"position": Vector2(256, 1056), "sprite_cell": Vector2i(6, 0),
+			"position": Vector2(256, 1056), "sprite": NPC_SPRITE % "gardener",
 			"dialogue": "庭院裡的花苗正在長大。這裡會預留給生活與寵物活動。"
 		},
 		{
 			"id": "pet_keeper", "role": "pet", "name": "照料人・阿絮",
-			"position": Vector2(672, 1104), "sprite_cell": Vector2i(7, 0),
+			"position": Vector2(672, 1104), "sprite": NPC_SPRITE % "pet_keeper",
 			"dialogue": "寵物活動區已經留好位置，夥伴系統會在後續版本接上。"
 		}
 	]

@@ -2,6 +2,8 @@ extends Node2D
 
 const TILE_SIZE := 32.0
 const INTERACT_DISTANCE := 76.0
+# The part of a 64 px NPC that is drawn, relative to its position, so its head can be tapped too.
+const NPC_TAP_AREA := Rect2(-16, -50, 32, 64)
 var world_size: Vector2 = Vector2(1900, 1200)
 const NPC_DATA := [
 	{"id": "mira", "role": "quest", "name": "村民・米菈", "position": Vector2(720, 380),
@@ -78,7 +80,8 @@ func _move_player_to(destination: Vector2) -> void:
 	_pending_npc = {}
 	for item in npcs:
 		var npc: Node2D = item["node"]
-		if destination.distance_to(npc.global_position) < 28.0:
+		var offset := destination - npc.global_position
+		if offset.length() < 28.0 or NPC_TAP_AREA.has_point(offset):
 			_approach_npc(item)
 			return
 	_follow_route(_route_to(_world_to_cell(destination)))
@@ -203,12 +206,11 @@ func _create_npcs() -> void:
 		if npc_parent == null:
 			npc_parent = actors_root
 		npc_parent.add_child(npc)
-		if data.has("sprite_cell"):
+		if data.has("sprite"):
 			var visual := Sprite2D.new()
-			visual.texture = load("res://assets/characters/npcs/village_characters_temporary.png")
-			visual.region_enabled = true
-			var sprite_cell: Vector2i = data["sprite_cell"]
-			visual.region_rect = Rect2(Vector2(sprite_cell * 32), Vector2(32, 32))
+			visual.texture = load(data["sprite"])
+			# Feet sit on the last row of the 64 px frame, on the same ground line as the player.
+			visual.offset = Vector2(0, -18)
 			visual.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 			npc.add_child(visual)
 		npcs.append({

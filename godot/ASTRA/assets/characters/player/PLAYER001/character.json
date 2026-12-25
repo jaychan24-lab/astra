@@ -15,6 +15,6 @@
   },
   "concept_weapon_note": "The supplied concept depicts paired swords. Keep the concept unchanged as reference; production equipment follows the revised one-handed sword + independent off-hand rule.",
   "animation_spec": "res://assets/characters/player/animation_spec.md",
-  "asset_status": "architecture_ready_sprite_art_pending",
-  "integrated_into_active_player": false
+  "asset_status": "idle_walk_sword_shield_ready",
+  "integrated_into_active_player": true
 }

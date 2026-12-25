@@ -4,7 +4,10 @@
 [ext_resource type="PackedScene" path="res://scenes/characters/player.tscn" id="2_player"]
 [ext_resource type="Script" uid="uid://cmxv4p5841ab8" path="res://scripts/ui/game_hud.gd" id="3_hud"]
 [ext_resource type="TileSet" uid="uid://bc0ap7qgjh7vq" path="res://assets/tilesets/village_tileset_v04_visual.tres" id="4_tileset"]
-[ext_resource type="Texture2D" uid="uid://b3c1c5414hsp7" path="res://assets/characters/npcs/village_characters_temporary.png" id="5_characters"]
+[ext_resource type="Script" path="res://scripts/characters/player_visual.gd" id="5_player_visual"]
+[ext_resource type="Texture2D" path="res://assets/characters/player/PLAYER001/sprite/body/PLAYER001_body_walk_4dir_4f_64x64_v01.png" id="5_player_body"]
+[ext_resource type="Texture2D" path="res://assets/characters/player/PLAYER001/weapon/main_hand/sword/PLAYER001_main_sword_walk_4dir_4f_64x64_v01.png" id="5_player_sword"]
+[ext_resource type="Texture2D" path="res://assets/characters/player/PLAYER001/weapon/off_hand/shield/PLAYER001_off_shield_walk_4dir_4f_64x64_v01.png" id="5_player_shield"]
 [ext_resource type="Texture2D" path="res://assets/environment/night_sky_mountain_panorama_temporary.tres" id="6_w5wxt"]
 [ext_resource type="PackedScene" path="res://scenes/world/props/player_house_visual.tscn" id="7_house"]
 [ext_resource type="Texture2D" uid="uid://bk2a20r3i2hux" path="res://assets/environment/homes/jade_courtyard_tree.png" id="8_jade_tree"]
@@ -69,13 +72,13 @@ position = Vector2(256, 512)
 editor_description = "Existing Player controller and collision retained. v0.4 temporary pixel sprite is a child."
 position = Vector2(256, 544)
 
-[node name="SpriteVisual" type="Sprite2D" parent="Actors/Player" unique_id=1268700808]
-editor_description = "Temporary generated 32x32 adventurer sprite."
+[node name="SpriteVisual" type="Node2D" parent="Actors/Player" unique_id=1268700808]
+editor_description = "PLAYER001 body, one-handed sword and shield layers. Visual only."
 texture_filter = 1
-texture = ExtResource("5_characters")
-offset = Vector2(0, -2)
-region_enabled = true
-region_rect = Rect2(0, 0, 32, 32)
+script = ExtResource("5_player_visual")
+body = ExtResource("5_player_body")
+main_hand = ExtResource("5_player_sword")
+off_hand = ExtResource("5_player_shield")
 
 [node name="CourtyardJadeTree" type="Sprite2D" parent="Actors" unique_id=1410557475]
 editor_description = "Hand-placed courtyard tree; trunk blocker is authored by the village controller."
@@ -94,17 +97,17 @@ offset = Vector2(-56, -112)
 
 [node name="CourtyardFlowersWest" type="Sprite2D" parent="Actors" unique_id=1452686184]
 texture_filter = 1
-position = Vector2(160, 608)
+position = Vector2(160, 584)
 texture = ExtResource("10_flower_shrub")
 centered = false
-offset = Vector2(-64, -96)
+offset = Vector2(-64, -72)
 
 [node name="CourtyardFlowersEast" type="Sprite2D" parent="Actors" unique_id=134157849]
 texture_filter = 1
-position = Vector2(352, 608)
+position = Vector2(352, 584)
 texture = ExtResource("10_flower_shrub")
 centered = false
-offset = Vector2(-64, -96)
+offset = Vector2(-64, -72)
 flip_h = true
 
 [node name="CourtyardLanternWest" type="Sprite2D" parent="Actors" unique_id=249506142]

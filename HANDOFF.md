@@ -231,3 +231,29 @@
   - 注意：工作目錄另有角色與 NPC 美術的未提交變更，不屬於本筆，未納入 `47c45fa`。
 - **署名**：Claude
 - **狀態**：BLOCKED
+
+## 2026-12-25 17:45:19 +08:00 — 新主角與村民美術接進遊戲
+
+- **做了什麼**
+  - PLAYER001「劍＋盾牌」樣板：由既有行走圖清理出不含武器的身體，單手劍與盾牌為獨立圖層；四方向待機（靜態）與行走。Jay 選定銀白仙俠服造型，看過樣板後回覆「好」。
+  - 主角在遊戲中換上新圖，依移動方向轉向並播放走路動畫；對話時面向 NPC。
+  - 七位村民換成 64×64 正面靜態圖，與主角同大小；依 Jay 要求，主要 NPC（星河長老、花匠小滿）較精緻，其餘較樸素。
+  - 任務驚嘆號上移至新村民頭頂；點村民的頭部也能對話。
+  - 經 Jay 同意，對調 PLAYER003 與 PLAYER004 的概念圖內容（003 女法師、004 男法師）。
+  - 主角變高後，站在庭院花叢前會被花叢蓋住；已調整兩叢花的 Y-sort 錨點，花叢顯示位置不變。
+  - 移動、A*、碰撞規則未變；未使用付費工具。
+- **證據**（皆尚未 commit）
+  - 新增：`godot/ASTRA/scripts/characters/player_visual.gd`、`assets/characters/npcs/village_64/`、`assets/characters/player/PLAYER001/` 下 sprite/body、sword、shield 的 PNG、`scenes/characters/previews/player001_sword_shield_template_preview.*`。
+  - 修改：`scenes/world/star_river_village_v04.tscn`、`scripts/world/village_controller.gd`、`scripts/world/village_v04_controller.gd`，以及 PLAYER001、003、004 的 JSON、NPC README 與兩張概念圖。
+  - Godot 4.8 以專案外副本（不含 addons）測試：既有任務與移動測試 181/181 通過；新增的美術測試 61/61 通過（四方向、四格走路、停下待機、點擊七位村民）。
+  - 測試腳本為暫存檔，未納入儲存庫。
+- **未驗證**
+  - 尚未在 Jay 的 Godot 編輯器內與實體手機試玩；尚未重新匯出網頁，線上仍是舊版。
+  - 村民只有正面靜態圖；匕首、攻擊、受傷、死亡動畫與 PLAYER002 到 004 的遊戲素材尚未製作。
+- **需我決定**
+  - 試玩後是否 commit（指引與美術可分開 commit）並重新匯出網頁。
+- **接手驗證**
+  - 上一筆紀錄：「任務指引與自動前往」。
+  - 驗證項目與結果：接在該筆修改之上，未還原；重跑同一組測試 181/181 通過。
+- **署名**：Claude
+- **狀態**：BLOCKED
