@@ -1,6 +1,11 @@
 extends "res://scripts/world/village_controller.gd"
 
 const CHARACTER_ATLAS := "res://assets/characters/npcs/village_characters_temporary.png"
+const QUEST_PATH := "res://data/quests/star_river_intro.json"
+const QuestTracker := preload("res://scripts/systems/quest_tracker.gd")
+
+var quests := QuestTracker.new()
+var quest_marker: Node2D
 
 func _configure_world() -> void:
 	world_size = Vector2(2048, 1280)
@@ -17,6 +22,50 @@ func _ready() -> void:
 	camera.position_smoothing_enabled = true
 	camera.position_smoothing_speed = 7.0
 	camera.zoom = Vector2(1.08, 1.08)
+	quest_marker = _build_quest_marker()
+	quests.changed.connect(_refresh_quest_ui)
+	quests.notice_requested.connect(hud.show_notice)
+	hud.dialogue_finished.connect(quests.finish_talk)
+	quests.load_quest(QUEST_PATH)
+
+func _interact_with_npc(item: Dictionary) -> void:
+	var npc_id := str(item["id"])
+	var lines := quests.lines_for(npc_id)
+	if lines.is_empty():
+		lines = [item["dialogue"]]
+	_pending_npc = {}
+	npc_interaction_requested.emit(npc_id, str(item["role"]))
+	hud.show_dialogue_lines(str(item["name"]), lines, npc_id)
+
+func _refresh_quest_ui() -> void:
+	hud.set_star_coins(quests.star_coins)
+	hud.set_quest(quests.title(), "已完成" if quests.is_completed() else quests.objective())
+	if quest_marker.get_parent() != null:
+		quest_marker.get_parent().remove_child(quest_marker)
+	for item in npcs:
+		if item["id"] == quests.target_npc():
+			item["node"].add_child(quest_marker)
+
+func _build_quest_marker() -> Node2D:
+	# Drawn as shapes because the bundled font is only loaded by the HUD.
+	var marker := Node2D.new()
+	marker.name = "QuestMarker"
+	marker.position = Vector2(0, -32)
+	for part in [
+		[Color("#111a30"), [Vector2(0, -15), Vector2(13, 0), Vector2(0, 15), Vector2(-13, 0)]],
+		[Color("#ffe08a"), [Vector2(0, -12), Vector2(10, 0), Vector2(0, 12), Vector2(-10, 0)]],
+		[Color("#111a30"), [Vector2(-2, -7), Vector2(2, -7), Vector2(1, 2), Vector2(-1, 2)]],
+		[Color("#111a30"), [Vector2(-1.5, 4), Vector2(1.5, 4), Vector2(1.5, 7), Vector2(-1.5, 7)]]
+	]:
+		var shape := Polygon2D.new()
+		shape.color = part[0]
+		shape.polygon = PackedVector2Array(part[1])
+		marker.add_child(shape)
+	return marker
+
+func _exit_tree() -> void:
+	if quest_marker != null and quest_marker.get_parent() == null:
+		quest_marker.free()
 
 func _create_world_collisions() -> void:
 	# The east boundary is intentionally open at the forest gate.
@@ -40,19 +89,15 @@ func _create_world_collisions() -> void:
 	_add_wall(Rect2(144, 480, 32, 32))
 	_add_wall(Rect2(336, 480, 32, 32))
 
-	# Pond banks leave one tile-wide stone bridge passage.
-	_add_wall(Rect2(384, 928, 96, 192))
-	_add_wall(Rect2(512, 928, 128, 192))
+	# Pond water on both sides of the wooden bridge. The stone road across its north end stays open.
+	_add_wall(Rect2(384, 992, 96, 128))
+	_add_wall(Rect2(512, 992, 128, 128))
 
-	# Tree trunks and garden boulders.
-	for rect in [
-		Rect2(128, 864, 32, 32), Rect2(192, 800, 32, 32),
-		Rect2(608, 832, 32, 32), Rect2(704, 960, 32, 32),
-		Rect2(736, 1056, 32, 32), Rect2(832, 1056, 32, 32),
-		Rect2(1056, 864, 32, 32), Rect2(1088, 928, 32, 32),
-		Rect2(1792, 960, 32, 32), Rect2(1856, 1024, 32, 32)
-	]:
-		_add_wall(rect)
+	# Trees, jars, lanterns and other props block exactly the cell they are painted on.
+	var decorations := get_node("DecorationLayer") as TileMapLayer
+	for cell_id in decorations.get_used_cells():
+		if not navigation.is_point_solid(cell_id):
+			_add_wall(Rect2(Vector2(cell_id) * TILE_SIZE, Vector2(TILE_SIZE, TILE_SIZE)))
 
 func _add_building_collision(rect: Rect2, _doorway_width: float) -> void:
 	# Buildings are landmarks in this phase; visible doors are not entrances.

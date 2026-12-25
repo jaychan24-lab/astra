@@ -1,14 +1,27 @@
 extends CanvasLayer
 
 signal prompt_pressed
+signal dialogue_finished(topic: String)
 
 const PIXEL_FONT := "res://assets/ui/fonts/Cubic_11.woff2"
+const NOTICE_SECONDS := 4.0
 
 var prompt_panel: Panel
 var prompt_label: Label
 var dialogue_panel: Panel
 var dialogue_title: Label
 var dialogue_text: Label
+var dialogue_hint: Label
+var coins_label: Label
+var quest_panel: Panel
+var quest_label: Label
+var notice_panel: Panel
+var notice_title: Label
+var notice_detail: Label
+var _dialogue_lines: Array = []
+var _dialogue_index: int = 0
+var _dialogue_topic: String = ""
+var _notice_tween: Tween
 var settings_panel: Panel
 var settings_button: Button
 
@@ -66,6 +79,13 @@ func _build_hud() -> void:
 	level.add_theme_color_override("font_color", Color("#dfebf4"))
 	top_panel.add_child(level)
 
+	coins_label = Label.new()
+	coins_label.position = Vector2(365, 45)
+	coins_label.size = Vector2(190, 24)
+	coins_label.add_theme_font_size_override("font_size", 15)
+	coins_label.add_theme_color_override("font_color", Color("#f2d27d"))
+	top_panel.add_child(coins_label)
+
 	var hp_label := Label.new()
 	hp_label.position = Vector2(64, 75)
 	hp_label.size = Vector2(36, 20)
@@ -98,6 +118,8 @@ func _build_hud() -> void:
 	_style_button(settings_button)
 	settings_button.pressed.connect(_toggle_settings)
 	top_panel.add_child(settings_button)
+
+	_build_quest_ui(root)
 
 	# Context prompt sits above a separate control hint bar.
 	prompt_panel = Panel.new()
@@ -187,10 +209,9 @@ func _build_hud() -> void:
 	dialogue_text.add_theme_color_override("font_color", Color("#e6eef4"))
 	dialogue_panel.add_child(dialogue_text)
 
-	var dialogue_hint := Label.new()
+	dialogue_hint = Label.new()
 	dialogue_hint.position = Vector2(24, 165)
 	dialogue_hint.size = Vector2(632, 24)
-	dialogue_hint.text = "點擊任意處關閉對話"
 	dialogue_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	dialogue_hint.add_theme_font_size_override("font_size", 14)
 	dialogue_hint.add_theme_color_override("font_color", Color("#9fb6c2"))
@@ -249,6 +270,49 @@ func _build_hud() -> void:
 	close_button.pressed.connect(_toggle_settings)
 	settings_panel.add_child(close_button)
 
+func _build_quest_ui(root: Control) -> void:
+	# Both panels only inform, so taps on them still reach the ground underneath.
+	quest_panel = Panel.new()
+	quest_panel.position = Vector2(18, 134)
+	quest_panel.size = Vector2(684, 44)
+	quest_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	quest_panel.visible = false
+	quest_panel.add_theme_stylebox_override("panel", _panel_style(Color("#0e1728"), Color("#637b8b"), 1, 4))
+	root.add_child(quest_panel)
+
+	quest_label = Label.new()
+	quest_label.position = Vector2(20, 0)
+	quest_label.size = Vector2(644, 44)
+	quest_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	quest_label.add_theme_font_size_override("font_size", 16)
+	quest_label.add_theme_color_override("font_color", Color("#f4df9c"))
+	quest_panel.add_child(quest_label)
+
+	notice_panel = Panel.new()
+	notice_panel.anchor_left = 0.5
+	notice_panel.anchor_right = 0.5
+	notice_panel.offset_left = -230
+	notice_panel.offset_right = 230
+	notice_panel.offset_top = 236
+	notice_panel.offset_bottom = 332
+	notice_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	notice_panel.visible = false
+	notice_panel.add_theme_stylebox_override("panel", _panel_style(Color("#14243a"), Color("#e2c474"), 3, 5))
+	root.add_child(notice_panel)
+
+	notice_title = _notice_line(14.0, 24, Color("#f2d27d"))
+	notice_detail = _notice_line(52.0, 18, Color("#e6eef4"))
+
+func _notice_line(top: float, font_size: int, color: Color) -> Label:
+	var label := Label.new()
+	label.position = Vector2(12, top)
+	label.size = Vector2(436, 32)
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	label.add_theme_font_size_override("font_size", font_size)
+	label.add_theme_color_override("font_color", color)
+	notice_panel.add_child(label)
+	return label
+
 func _panel_style(fill: Color, border: Color, border_width: int, radius: int) -> StyleBoxFlat:
 	var style := StyleBoxFlat.new()
 	style.bg_color = fill
@@ -290,10 +354,50 @@ func set_prompt(text_value: String) -> void:
 	prompt_label.text = text_value
 	prompt_panel.visible = not text_value.is_empty()
 
+func set_star_coins(amount: int) -> void:
+	coins_label.text = "星幣　%d" % amount
+
+func set_quest(title: String, objective: String) -> void:
+	quest_label.text = "任務　%s：%s" % [title, objective]
+	quest_panel.visible = not title.is_empty()
+
+func show_notice(title: String, detail: String) -> void:
+	notice_title.text = title
+	notice_detail.text = detail
+	notice_panel.visible = true
+	if _notice_tween != null:
+		_notice_tween.kill()
+	_notice_tween = create_tween()
+	_notice_tween.tween_interval(NOTICE_SECONDS)
+	_notice_tween.tween_callback(notice_panel.hide)
+
 func show_dialogue(speaker: String, text_value: String) -> void:
+	show_dialogue_lines(speaker, [text_value])
+
+## Shows lines one tap at a time; dialogue_finished(topic) fires only after the last one is read.
+func show_dialogue_lines(speaker: String, lines: Array, topic: String = "") -> void:
+	if lines.is_empty():
+		return
 	dialogue_title.text = speaker
-	dialogue_text.text = text_value
+	_dialogue_lines = lines
+	_dialogue_topic = topic
+	_show_dialogue_line(0)
 	dialogue_panel.visible = true
+
+func _show_dialogue_line(index: int) -> void:
+	_dialogue_index = index
+	dialogue_text.text = str(_dialogue_lines[index])
+	if index < _dialogue_lines.size() - 1:
+		dialogue_hint.text = "%d / %d　點擊看下一段" % [index + 1, _dialogue_lines.size()]
+	else:
+		dialogue_hint.text = "點擊任意處關閉對話"
+
+func _advance_dialogue() -> void:
+	if _dialogue_index < _dialogue_lines.size() - 1:
+		_show_dialogue_line(_dialogue_index + 1)
+		return
+	close_dialogue()
+	dialogue_finished.emit(_dialogue_topic)
 
 func close_dialogue() -> void:
 	dialogue_panel.visible = false
@@ -325,7 +429,7 @@ func _input(event: InputEvent) -> void:
 	if dialogue_panel == null or not dialogue_panel.visible:
 		return
 	if _is_primary_press(event) or event.is_action_pressed("interact"):
-		close_dialogue()
+		_advance_dialogue()
 		get_viewport().set_input_as_handled()
 
 func _unhandled_input(event: InputEvent) -> void:
