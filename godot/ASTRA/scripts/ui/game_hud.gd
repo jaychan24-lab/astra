@@ -1,5 +1,7 @@
 extends CanvasLayer
 
+signal prompt_pressed
+
 const PIXEL_FONT := "res://assets/ui/fonts/Cubic_11.woff2"
 
 var prompt_panel: Panel
@@ -108,6 +110,7 @@ func _build_hud() -> void:
 	prompt_panel.offset_bottom = -74
 	prompt_panel.visible = false
 	prompt_panel.add_theme_stylebox_override("panel", _panel_style(Color("#14243a"), Color("#d6b96d"), 2, 4))
+	prompt_panel.gui_input.connect(_on_prompt_gui_input)
 	root.add_child(prompt_panel)
 
 	prompt_label = Label.new()
@@ -134,7 +137,7 @@ func _build_hud() -> void:
 	controls.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	controls.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	controls.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	controls.text = "點擊／觸控地面移動　　靠近角色按 E 交談"
+	controls.text = "點擊／觸控地面移動　　點擊角色交談"
 	controls.add_theme_font_size_override("font_size", 16)
 	controls.add_theme_color_override("font_color", Color("#d8e4ee"))
 	controls_panel.add_child(controls)
@@ -185,7 +188,7 @@ func _build_hud() -> void:
 	var dialogue_hint := Label.new()
 	dialogue_hint.position = Vector2(24, 165)
 	dialogue_hint.size = Vector2(632, 24)
-	dialogue_hint.text = "按 E 關閉對話"
+	dialogue_hint.text = "點擊任意處關閉對話"
 	dialogue_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	dialogue_hint.add_theme_font_size_override("font_size", 14)
 	dialogue_hint.add_theme_color_override("font_color", Color("#9fb6c2"))
@@ -276,6 +279,20 @@ func show_dialogue(speaker: String, text_value: String) -> void:
 	dialogue_text.text = text_value
 	dialogue_panel.visible = true
 
+func close_dialogue() -> void:
+	dialogue_panel.visible = false
+
+func _is_primary_press(event: InputEvent) -> bool:
+	if event is InputEventMouseButton:
+		return event.pressed and event.button_index == MOUSE_BUTTON_LEFT
+	# Touches normally arrive as emulated mouse presses; count each tap only once.
+	return event is InputEventScreenTouch and event.pressed and not Input.emulate_mouse_from_touch
+
+func _on_prompt_gui_input(event: InputEvent) -> void:
+	if _is_primary_press(event):
+		prompt_panel.accept_event()
+		prompt_pressed.emit()
+
 func _toggle_settings() -> void:
 	settings_panel.visible = not settings_panel.visible
 	if settings_panel.visible:
@@ -287,9 +304,14 @@ func _set_fullscreen(enabled: bool) -> void:
 	else:
 		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED)
 
-func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed("interact") and dialogue_panel != null and dialogue_panel.visible:
-		dialogue_panel.visible = false
+func _input(event: InputEvent) -> void:
+	# An open dialogue takes the next tap or interact press, so it cannot also move the player.
+	if dialogue_panel == null or not dialogue_panel.visible:
+		return
+	if _is_primary_press(event) or event.is_action_pressed("interact"):
+		close_dialogue()
 		get_viewport().set_input_as_handled()
+
+func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("ui_cancel") and settings_panel != null:
-		settings_panel.visible = not settings_panel.visible
+		_toggle_settings()

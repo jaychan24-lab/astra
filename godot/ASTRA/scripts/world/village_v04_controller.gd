@@ -72,7 +72,7 @@ func _npc_data() -> Array:
 		},
 		{
 			"id": "weapon_shop", "role": "shop_weapon", "name": "兵器舖・鐵禾",
-			"position": Vector2(1472, 384), "sprite_cell": Vector2i(3, 0),
+			"position": Vector2(1472, 368), "sprite_cell": Vector2i(3, 0),
 			"dialogue": "兵器舖介面預留完成，商品與購買流程將在裝備系統階段加入。"
 		},
 		{

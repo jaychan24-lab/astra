@@ -1,6 +1,7 @@
 extends Node2D
 
 const TILE_SIZE := 32.0
+const INTERACT_DISTANCE := 76.0
 var world_size: Vector2 = Vector2(1900, 1200)
 const NPC_DATA := [
 	{"id": "mira", "role": "quest", "name": "村民・米菈", "position": Vector2(720, 380),
@@ -17,6 +18,7 @@ var hud: CanvasLayer
 var navigation := AStarGrid2D.new()
 var active_route: PackedVector2Array = PackedVector2Array()
 var actors_root: Node2D
+var _pending_npc: Dictionary = {}
 signal npc_interaction_requested(npc_id: String, interaction_type: String)
 
 func _ready() -> void:
@@ -30,6 +32,7 @@ func _ready() -> void:
 	player = player_node as CharacterBody2D
 	hud = get_node("GameHUD")
 	player.interact_requested.connect(_on_interact_requested)
+	hud.prompt_pressed.connect(_on_interact_requested)
 	_build_navigation_grid()
 	_create_world_collisions()
 	_create_npcs()
@@ -58,41 +61,67 @@ func _world_to_cell(world_position: Vector2) -> Vector2i:
 func _cell_to_world(cell_id: Vector2i) -> Vector2:
 	return navigation.get_point_position(cell_id)
 
-func _input(event: InputEvent) -> void:
-	var hovered := get_viewport().gui_get_hovered_control()
-	if hovered != null:
-		return
-	var destination := Vector2.ZERO
-	var has_destination := false
-	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
-		destination = get_global_mouse_position()
-		has_destination = true
-	elif event is InputEventScreenTouch and event.pressed:
-		destination = get_global_transform_with_canvas().affine_inverse() * event.position
-		has_destination = true
-	if has_destination:
-		_move_player_to(destination)
+func _unhandled_input(event: InputEvent) -> void:
+	# HUD controls consume their own presses first. Touches arrive as emulated mouse presses.
+	var pressed := false
+	if event is InputEventMouseButton:
+		pressed = event.pressed and event.button_index == MOUSE_BUTTON_LEFT
+	elif event is InputEventScreenTouch:
+		pressed = event.pressed and not Input.emulate_mouse_from_touch
+	if pressed:
+		_move_player_to(get_global_transform_with_canvas().affine_inverse() * event.position)
 		get_viewport().set_input_as_handled()
 
 func _move_player_to(destination: Vector2) -> void:
 	if destination.x < 0.0 or destination.y < 0.0 or destination.x >= world_size.x or destination.y >= world_size.y:
 		return
+	_pending_npc = {}
 	for item in npcs:
 		var npc: Node2D = item["node"]
 		if destination.distance_to(npc.global_position) < 28.0:
-			_interact_with_npc(item)
+			_approach_npc(item)
 			return
-	var target_id: Vector2i = _world_to_cell(destination)
+	_follow_route(_route_to(_world_to_cell(destination)))
+
+func _approach_npc(item: Dictionary) -> void:
+	var npc: Node2D = item["node"]
+	if player.global_position.distance_to(npc.global_position) < INTERACT_DISTANCE:
+		_interact_with_npc(item)
+		return
+	var npc_cell := _world_to_cell(npc.global_position)
+	var best := PackedVector2Array()
+	for step: Vector2i in [Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP]:
+		var cell_id := npc_cell + step
+		if not navigation.is_in_boundsv(cell_id) or navigation.is_point_solid(cell_id):
+			continue
+		var route := _route_to(cell_id)
+		if not route.is_empty() and (best.is_empty() or route.size() < best.size()):
+			best = route
+	if best.is_empty():
+		return
+	_pending_npc = item
+	_follow_route(best)
+
+func _route_to(target_id: Vector2i) -> PackedVector2Array:
 	var start_id: Vector2i = _world_to_cell(player.global_position)
+	if player.is_moving():
+		# Finish the current step, then turn; restarting from this cell's center would step back.
+		start_id = _world_to_cell(player.current_waypoint())
 	if navigation.is_point_solid(start_id):
 		start_id = _nearest_walkable_cell(start_id)
 	if start_id.x < 0:
-		return
+		return PackedVector2Array()
 	if navigation.is_point_solid(target_id):
 		target_id = _nearest_walkable_cell(target_id, start_id)
 	if target_id.x < 0:
-		return
+		return PackedVector2Array()
 	var path := navigation.get_point_path(start_id, target_id)
+	if player.is_moving() and path.size() > 1 and path[1].is_equal_approx(player.previous_waypoint()):
+		# The destination really is behind: turn around now instead of overshooting first.
+		path = path.slice(1)
+	return path
+
+func _follow_route(path: PackedVector2Array) -> void:
 	if path.is_empty():
 		return
 	_set_active_route(path)
@@ -191,12 +220,13 @@ func _create_npcs() -> void:
 		})
 
 func _interact_with_npc(item: Dictionary) -> void:
+	_pending_npc = {}
 	npc_interaction_requested.emit(str(item.get("id", "npc")), str(item.get("role", "quest")))
 	hud.show_dialogue(str(item["name"]), str(item["dialogue"]))
 
 func _nearest_npc() -> Dictionary:
 	var best: Dictionary = {}
-	var best_distance := 76.0
+	var best_distance := INTERACT_DISTANCE
 	for item in npcs:
 		var npc: Node2D = item["node"]
 		var distance := player.global_position.distance_to(npc.global_position)
@@ -213,11 +243,16 @@ func _on_interact_requested() -> void:
 		hud.show_dialogue("星河村", "通往星河平原的道路尚未開放。下一個版本將接上村外地圖與戰鬥入口。")
 
 func _process(_delta: float) -> void:
+	if not _pending_npc.is_empty() and not player.is_moving():
+		var arrived := _pending_npc
+		_pending_npc = {}
+		if player.global_position.distance_to(arrived["node"].global_position) < INTERACT_DISTANCE:
+			_interact_with_npc(arrived)
 	var nearby := _nearest_npc()
 	if not nearby.is_empty():
-		hud.set_prompt("按 E 與 %s 交談" % nearby["name"])
+		hud.set_prompt("點擊此處與 %s 交談" % nearby["name"])
 	elif exit_rect.has_point(player.position):
-		hud.set_prompt("按 E 查看星河村東側道路")
+		hud.set_prompt("點擊此處查看星河村東側道路")
 	else:
 		hud.set_prompt("")
 	if player.is_moving():
@@ -254,7 +289,6 @@ func _draw() -> void:
 		_draw_npc(item["node"].position, item["name"])
 	if not active_route.is_empty():
 		var target := active_route[active_route.size() - 1]
-		draw_polyline(active_route, Color("#8fe5ff"), 4.0, true)
 		draw_circle(target, 10.0, Color("#fff0bd"))
 		draw_arc(target, 16.0, 0.0, TAU, 24, Color("#8fe5ff"), 3.0)
 

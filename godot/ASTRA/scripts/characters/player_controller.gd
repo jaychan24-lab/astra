@@ -6,6 +6,7 @@ signal interact_requested
 var facing: Vector2 = Vector2.DOWN
 var _path: PackedVector2Array = PackedVector2Array()
 var _path_index: int = 0
+var _previous_waypoint: Vector2 = Vector2.ZERO
 
 func _physics_process(delta: float) -> void:
     if _path_index < _path.size():
@@ -13,6 +14,7 @@ func _physics_process(delta: float) -> void:
         var offset := destination - global_position
         if offset.length() <= maxf(move_speed * delta, 2.0):
             global_position = destination
+            _previous_waypoint = destination
             _path_index += 1
             if _path_index >= _path.size():
                 _path = PackedVector2Array()
@@ -35,13 +37,20 @@ func _physics_process(delta: float) -> void:
     else:
         velocity = Vector2.ZERO
 
-    if Input.is_action_just_pressed("interact"):
+func _unhandled_input(event: InputEvent) -> void:
+    # Event based, so a key press the HUD used to close a dialogue never reaches this point.
+    if event.is_action_pressed("interact"):
         interact_requested.emit()
 
 func set_move_path(points: PackedVector2Array) -> void:
+    if not is_moving():
+        _previous_waypoint = global_position
+    elif not points.is_empty() and not points[0].is_equal_approx(current_waypoint()):
+        _previous_waypoint = current_waypoint()
     _path = points
     _path_index = 0
     if not _path.is_empty() and global_position.distance_to(_path[0]) < 2.0:
+        _previous_waypoint = _path[0]
         _path_index = 1
     if _path_index >= _path.size():
         _path = PackedVector2Array()
@@ -50,6 +59,12 @@ func set_move_path(points: PackedVector2Array) -> void:
 
 func is_moving() -> bool:
     return _path_index < _path.size()
+
+func current_waypoint() -> Vector2:
+    return _path[_path_index] if is_moving() else global_position
+
+func previous_waypoint() -> Vector2:
+    return _previous_waypoint
 
 func _draw() -> void:
     if get_node_or_null("SpriteVisual") != null:
