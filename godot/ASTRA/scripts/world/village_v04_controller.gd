@@ -26,6 +26,7 @@ func _ready() -> void:
 	quests.changed.connect(_refresh_quest_ui)
 	quests.notice_requested.connect(hud.show_notice)
 	hud.dialogue_finished.connect(quests.finish_talk)
+	hud.quest_pressed.connect(_travel_to_quest_target)
 	quests.load_quest(QUEST_PATH)
 
 func _interact_with_npc(item: Dictionary) -> void:
@@ -39,12 +40,36 @@ func _interact_with_npc(item: Dictionary) -> void:
 
 func _refresh_quest_ui() -> void:
 	hud.set_star_coins(quests.star_coins)
-	hud.set_quest(quests.title(), "已完成" if quests.is_completed() else quests.objective())
+	hud.set_quest(
+		quests.title(),
+		"已完成" if quests.is_completed() else quests.objective(),
+		not _quest_target().is_empty()
+	)
 	if quest_marker.get_parent() != null:
 		quest_marker.get_parent().remove_child(quest_marker)
+	var target := _quest_target()
+	if not target.is_empty():
+		target["node"].add_child(quest_marker)
+
+func _quest_target() -> Dictionary:
 	for item in npcs:
 		if item["id"] == quests.target_npc():
-			item["node"].add_child(quest_marker)
+			return item
+	return {}
+
+func _travel_to_quest_target() -> void:
+	var target := _quest_target()
+	if not target.is_empty():
+		_approach_npc(target)
+
+func _process(delta: float) -> void:
+	super._process(delta)
+	var target := _quest_target()
+	if target.is_empty():
+		hud.hide_quest_arrow()
+	else:
+		var npc: Node2D = target["node"]
+		hud.point_to_quest_target(npc.get_global_transform_with_canvas().origin)
 
 func _build_quest_marker() -> Node2D:
 	# Drawn as shapes because the bundled font is only loaded by the HUD.

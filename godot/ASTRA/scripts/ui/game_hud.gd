@@ -1,6 +1,7 @@
 extends CanvasLayer
 
 signal prompt_pressed
+signal quest_pressed
 signal dialogue_finished(topic: String)
 
 const PIXEL_FONT := "res://assets/ui/fonts/Cubic_11.woff2"
@@ -15,6 +16,8 @@ var dialogue_hint: Label
 var coins_label: Label
 var quest_panel: Panel
 var quest_label: Label
+var quest_hint: Label
+var quest_arrow: Polygon2D
 var notice_panel: Panel
 var notice_title: Label
 var notice_detail: Label
@@ -271,22 +274,43 @@ func _build_hud() -> void:
 	settings_panel.add_child(close_button)
 
 func _build_quest_ui(root: Control) -> void:
-	# Both panels only inform, so taps on them still reach the ground underneath.
+	quest_arrow = Polygon2D.new()
+	quest_arrow.polygon = PackedVector2Array([Vector2(26, 0), Vector2(-14, -20), Vector2(-5, 0), Vector2(-14, 20)])
+	quest_arrow.color = Color("#ffe08a")
+	quest_arrow.visible = false
+	root.add_child(quest_arrow)
+	var arrow_edge := Line2D.new()
+	arrow_edge.points = quest_arrow.polygon
+	arrow_edge.closed = true
+	arrow_edge.width = 3.0
+	arrow_edge.default_color = Color("#111a30")
+	quest_arrow.add_child(arrow_edge)
+
 	quest_panel = Panel.new()
 	quest_panel.position = Vector2(18, 134)
 	quest_panel.size = Vector2(684, 44)
-	quest_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	quest_panel.gui_input.connect(_on_quest_gui_input)
 	quest_panel.visible = false
 	quest_panel.add_theme_stylebox_override("panel", _panel_style(Color("#0e1728"), Color("#637b8b"), 1, 4))
 	root.add_child(quest_panel)
 
 	quest_label = Label.new()
 	quest_label.position = Vector2(20, 0)
-	quest_label.size = Vector2(644, 44)
+	quest_label.size = Vector2(500, 44)
 	quest_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	quest_label.add_theme_font_size_override("font_size", 16)
 	quest_label.add_theme_color_override("font_color", Color("#f4df9c"))
 	quest_panel.add_child(quest_label)
+
+	quest_hint = Label.new()
+	quest_hint.position = Vector2(524, 0)
+	quest_hint.size = Vector2(140, 44)
+	quest_hint.text = "點此自動前往"
+	quest_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	quest_hint.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	quest_hint.add_theme_font_size_override("font_size", 14)
+	quest_hint.add_theme_color_override("font_color", Color("#9dd8d0"))
+	quest_panel.add_child(quest_hint)
 
 	notice_panel = Panel.new()
 	notice_panel.anchor_left = 0.5
@@ -295,6 +319,7 @@ func _build_quest_ui(root: Control) -> void:
 	notice_panel.offset_right = 230
 	notice_panel.offset_top = 236
 	notice_panel.offset_bottom = 332
+	# The notice only informs, so taps on it still reach the ground underneath.
 	notice_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	notice_panel.visible = false
 	notice_panel.add_theme_stylebox_override("panel", _panel_style(Color("#14243a"), Color("#e2c474"), 3, 5))
@@ -357,9 +382,30 @@ func set_prompt(text_value: String) -> void:
 func set_star_coins(amount: int) -> void:
 	coins_label.text = "星幣　%d" % amount
 
-func set_quest(title: String, objective: String) -> void:
+## can_travel turns the tracker into a button that asks for auto-walk to the current target.
+func set_quest(title: String, objective: String, can_travel: bool) -> void:
 	quest_label.text = "任務　%s：%s" % [title, objective]
 	quest_panel.visible = not title.is_empty()
+	quest_hint.visible = can_travel
+	quest_panel.mouse_filter = Control.MOUSE_FILTER_STOP if can_travel else Control.MOUSE_FILTER_IGNORE
+
+## Points from the screen edge towards an off-screen target; hidden while the target is in view.
+func point_to_quest_target(screen_position: Vector2) -> void:
+	var view := get_viewport().get_visible_rect()
+	var clear := Rect2(0, 184, view.size.x, view.size.y - 184 - 70)
+	quest_arrow.visible = not clear.has_point(screen_position)
+	if not quest_arrow.visible:
+		return
+	# The larger bottom margin keeps the arrow above the interaction prompt.
+	var inner := Rect2(40, 224, view.size.x - 80, view.size.y - 224 - 166)
+	var direction := screen_position - inner.get_center()
+	var scale_x := INF if is_zero_approx(direction.x) else inner.size.x * 0.5 / absf(direction.x)
+	var scale_y := INF if is_zero_approx(direction.y) else inner.size.y * 0.5 / absf(direction.y)
+	quest_arrow.position = inner.get_center() + direction * minf(minf(scale_x, scale_y), 1.0)
+	quest_arrow.rotation = (screen_position - quest_arrow.position).angle()
+
+func hide_quest_arrow() -> void:
+	quest_arrow.visible = false
 
 func show_notice(title: String, detail: String) -> void:
 	notice_title.text = title
@@ -412,6 +458,11 @@ func _on_prompt_gui_input(event: InputEvent) -> void:
 	if _is_primary_press(event):
 		prompt_panel.accept_event()
 		prompt_pressed.emit()
+
+func _on_quest_gui_input(event: InputEvent) -> void:
+	if _is_primary_press(event):
+		quest_panel.accept_event()
+		quest_pressed.emit()
 
 func _toggle_settings() -> void:
 	settings_panel.visible = not settings_panel.visible
