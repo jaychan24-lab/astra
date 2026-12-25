@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "gender": "male",
+  "hairstyle_id": "hair_style_01",
+  "hair_color_id": "hair_color_01",
+  "skin_tone_id": "skin_tone_01",
+  "eye_style_id": "eye_style_01",
+  "eye_color_id": "eye_color_01",
+  "class_id": "swordsman",
+  "advancement_tier": 0,
+  "main_weapon_id": "sword_1h_01",
+  "offhand_weapon_id": "shield_01",
+  "extensions": {}
+}

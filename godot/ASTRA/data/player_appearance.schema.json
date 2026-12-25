@@ -1,0 +1,73 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://astra.invalid/schema/player-appearance-v1.json",
+  "title": "ASTRA Player Appearance V1",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "gender",
+    "hairstyle_id",
+    "hair_color_id",
+    "skin_tone_id",
+    "eye_style_id",
+    "eye_color_id",
+    "class_id",
+    "advancement_tier",
+    "main_weapon_id",
+    "offhand_weapon_id"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "gender": {
+      "type": "string",
+      "enum": [
+        "male",
+        "female"
+      ]
+    },
+    "hairstyle_id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]{1,63}$"
+    },
+    "hair_color_id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]{1,63}$"
+    },
+    "skin_tone_id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]{1,63}$"
+    },
+    "eye_style_id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]{1,63}$"
+    },
+    "eye_color_id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]{1,63}$"
+    },
+    "class_id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]{1,63}$"
+    },
+    "advancement_tier": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "main_weapon_id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]{1,63}$"
+    },
+    "offhand_weapon_id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]{1,63}$"
+    },
+    "extensions": {
+      "type": "object",
+      "description": "未來版本可新增的非核心外觀欄位。",
+      "additionalProperties": true
+    }
+  },
+  "additionalProperties": false
+}

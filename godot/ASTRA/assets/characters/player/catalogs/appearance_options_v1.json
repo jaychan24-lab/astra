@@ -1,0 +1,100 @@
+{
+  "catalog_version": 1,
+  "status": "ids_defined_art_pending",
+  "gender_ids": [
+    "male",
+    "female"
+  ],
+  "appearance_options": {
+    "hairstyle_id": [
+      "hair_style_01",
+      "hair_style_02",
+      "hair_style_03",
+      "hair_style_04",
+      "hair_style_05",
+      "hair_style_06",
+      "hair_style_07",
+      "hair_style_08"
+    ],
+    "hair_color_id": [
+      "hair_color_01",
+      "hair_color_02",
+      "hair_color_03",
+      "hair_color_04",
+      "hair_color_05",
+      "hair_color_06",
+      "hair_color_07",
+      "hair_color_08"
+    ],
+    "skin_tone_id": [
+      "skin_tone_01",
+      "skin_tone_02",
+      "skin_tone_03",
+      "skin_tone_04",
+      "skin_tone_05"
+    ],
+    "eye_style_id": [
+      "eye_style_01",
+      "eye_style_02",
+      "eye_style_03",
+      "eye_style_04"
+    ],
+    "eye_color_id": [
+      "eye_color_01",
+      "eye_color_02",
+      "eye_color_03",
+      "eye_color_04",
+      "eye_color_05",
+      "eye_color_06"
+    ]
+  },
+  "gender_support": "Every initial option ID is valid for both genders; gender-specific head artwork may map the same choice to distinct compatible assets.",
+  "class_rules": {
+    "swordsman": {
+      "main_weapon_families": [
+        "one_handed_sword"
+      ],
+      "offhand_weapon_families": [
+        "shield",
+        "dagger"
+      ]
+    },
+    "mage": {
+      "main_weapon_families": [
+        "staff"
+      ],
+      "offhand_weapon_families": [
+        "magic_book",
+        "talisman"
+      ]
+    }
+  },
+  "body_lookup_keys": [
+    "gender",
+    "class_id",
+    "advancement_tier",
+    "offhand_weapon_family"
+  ],
+  "advancement_tier_policy": "0 is initial class; 1, 2, 3 are first, second and third advancement. Future non-negative integers are valid after their body-set mapping is added.",
+  "assets_created": false,
+  "weapon_items": {
+    "swordsman": {
+      "main_hand": {
+        "sword_1h_01": "one_handed_sword"
+      },
+      "off_hand": {
+        "shield_01": "shield",
+        "dagger_01": "dagger"
+      }
+    },
+    "mage": {
+      "main_hand": {
+        "staff_01": "staff"
+      },
+      "off_hand": {
+        "magic_book_01": "magic_book",
+        "talisman_01": "talisman"
+      }
+    }
+  }
+}

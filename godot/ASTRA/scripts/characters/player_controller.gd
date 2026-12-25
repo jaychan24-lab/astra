@@ -52,7 +52,9 @@ func is_moving() -> bool:
     return _path_index < _path.size()
 
 func _draw() -> void:
-    # Temporary modern-anime pixel-art style placeholder; replaceable by sprite assets.
+    if get_node_or_null("SpriteVisual") != null:
+        return
+    # Temporary v0.3 drawing remains as a fallback when no sprite child is present.
     draw_circle(Vector2(0, 4), 14.0, Color(0.04, 0.08, 0.12, 0.24))
     draw_circle(Vector2.ZERO, 11.0, Color("#f1d7b5"))
     draw_circle(Vector2(-3.5, -2.0), 1.5, Color("#26384a"))

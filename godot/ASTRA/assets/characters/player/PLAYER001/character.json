@@ -1,0 +1,20 @@
+{
+  "id": "PLAYER001",
+  "role": "swordsman",
+  "reference": "res://references/characters/PLAYER001_male_dual_swords.png",
+  "identity": {
+    "presentation": "young male swordsman",
+    "hair": "short black hair",
+    "clothing": "silver-white eastern outfit",
+    "ornaments": "jade-green accessories",
+    "temperament": "cool and elegant"
+  },
+  "equipment_slots": {
+    "main_hand": ["one_handed_sword"],
+    "off_hand": ["shield", "dagger"]
+  },
+  "concept_weapon_note": "The supplied concept depicts paired swords. Keep the concept unchanged as reference; production equipment follows the revised one-handed sword + independent off-hand rule.",
+  "animation_spec": "res://assets/characters/player/animation_spec.md",
+  "asset_status": "architecture_ready_sprite_art_pending",
+  "integrated_into_active_player": false
+}

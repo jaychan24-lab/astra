@@ -1,0 +1,12 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/buildings/player_house/player_house_night_pixel.png" id="1_house_art"]
+
+[node name="PlayerHouseVisual" type="Node2D"]
+editor_description = "Original two-floor East Asian fantasy residence pixel art, authored as an independent scene."
+
+[node name="HouseSprite" type="Sprite2D" parent="."]
+texture_filter = 1
+texture = ExtResource("1_house_art")
+position = Vector2(-192, -384)
+centered = false

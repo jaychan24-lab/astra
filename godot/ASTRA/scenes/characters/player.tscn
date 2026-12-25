@@ -17,4 +17,8 @@ shape = SubResource("CircleShape2D_player")
 [node name="Camera2D" type="Camera2D" parent="."]
 position_smoothing_enabled = true
 position_smoothing_speed = 7.0
-zoom = Vector2(1.05, 1.05)
+limit_left = 0
+limit_top = 0
+limit_right = 1900
+limit_bottom = 1200
+zoom = Vector2(1.08, 1.08)

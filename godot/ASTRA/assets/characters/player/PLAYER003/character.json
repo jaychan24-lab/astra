@@ -1,0 +1,20 @@
+{
+  "id": "PLAYER003",
+  "role": "mage",
+  "reference": "res://references/characters/PLAYER003_female_staff_mage.png",
+  "identity_text": {
+    "presentation": "young female staff mage",
+    "hair": "black-purple long hair, half-up",
+    "clothing": "silver-white eastern cultivation outfit",
+    "ornaments": "ice-blue and silver-purple details",
+    "weapon": "star-and-moon crystal staff"
+  },
+  "equipment_slots": {
+    "main_hand": ["staff"],
+    "off_hand": ["magic_book", "talisman"]
+  },
+  "reference_review": "Filename and written PLAYER003 identity say female; the image visually appears to depict a short-haired male. Mapping requires user decision.",
+  "animation_spec": "res://assets/characters/player/animation_spec.md",
+  "asset_status": "architecture_ready_reference_identity_conflict",
+  "integrated_into_active_player": false
+}

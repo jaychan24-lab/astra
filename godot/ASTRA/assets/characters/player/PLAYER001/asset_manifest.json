@@ -1,0 +1,24 @@
+{
+  "id": "PLAYER001",
+  "status": "layout_defined_art_pending",
+  "reference_only": [
+    "res://references/characters/PLAYER001_Swordsman_Animation_Reference_v01",
+    "res://references/characters/PLAYER001_Swordsman_IdleWalk_Layout_v02.png"
+  ],
+  "formal_assets": {
+    "body_idle": "sprite/body/PLAYER001_body_idle_4dir_64x64_v01.png",
+    "body_walk": "sprite/body/PLAYER001_body_walk_4dir_4f_64x64_v01.png",
+    "main_sword_idle": "weapon/main_hand/sword/PLAYER001_main_sword_idle_4dir_64x64_v01.png",
+    "main_sword_walk": "weapon/main_hand/sword/PLAYER001_main_sword_walk_4dir_4f_64x64_v01.png",
+    "off_shield_idle": "weapon/off_hand/shield/PLAYER001_off_shield_idle_4dir_64x64_v01.png",
+    "off_shield_walk": "weapon/off_hand/shield/PLAYER001_off_shield_walk_4dir_4f_64x64_v01.png",
+    "off_dagger_idle": "weapon/off_hand/dagger/PLAYER001_off_dagger_idle_4dir_64x64_v01.png",
+    "off_dagger_walk": "weapon/off_hand/dagger/PLAYER001_off_dagger_walk_4dir_4f_64x64_v01.png"
+  },
+  "rules": [
+    "Reference images are not runtime assets.",
+    "Body, main-hand sword, off-hand shield and off-hand dagger are independent layers.",
+    "Dagger always belongs to off_hand.",
+    "No dual-sword main weapon."
+  ]
+}

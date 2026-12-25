@@ -1,13 +1,14 @@
 extends Node2D
 
-const WORLD_SIZE := Vector2(1900, 1200)
+const TILE_SIZE := 32.0
+var world_size: Vector2 = Vector2(1900, 1200)
 const NPC_DATA := [
-	{"name": "村民・米菈", "position": Vector2(720, 380),
+	{"id": "mira", "role": "quest", "name": "村民・米菈", "position": Vector2(720, 380),
 	 "dialogue": "最近夜裡的星光變得很奇怪……村外的古老遺跡，似乎又有光芒了。"},
-	{"name": "見習守衛・洛恩", "position": Vector2(1130, 650),
+	{"id": "guard", "role": "quest", "name": "見習守衛・洛恩", "position": Vector2(1130, 650),
 	 "dialogue": "村外有魔物出沒。先熟悉移動方式，再從東側道路離開村莊吧。"}
 ]
-const EXIT_RECT := Rect2(1680, 520, 140, 150)
+var exit_rect: Rect2 = Rect2(1680, 520, 140, 150)
 
 var player: CharacterBody2D
 var npcs: Array[Dictionary] = []
@@ -15,9 +16,18 @@ var walls: Array[StaticBody2D] = []
 var hud: CanvasLayer
 var navigation := AStarGrid2D.new()
 var active_route: PackedVector2Array = PackedVector2Array()
+var actors_root: Node2D
+signal npc_interaction_requested(npc_id: String, interaction_type: String)
 
 func _ready() -> void:
-	player = get_node("Player")
+	_configure_world()
+	actors_root = get_node_or_null("Actors") as Node2D
+	if actors_root == null:
+		actors_root = self
+	var player_node := get_node_or_null("Player")
+	if player_node == null and actors_root != self:
+		player_node = actors_root.get_node_or_null("Player")
+	player = player_node as CharacterBody2D
 	hud = get_node("GameHUD")
 	player.interact_requested.connect(_on_interact_requested)
 	_build_navigation_grid()
@@ -26,19 +36,27 @@ func _ready() -> void:
 	queue_redraw()
 	get_viewport().size_changed.connect(queue_redraw)
 
+func _configure_world() -> void:
+	pass
+
 func _build_navigation_grid() -> void:
-	navigation.region = Rect2i(Vector2i.ZERO, Vector2i(60, 38))
-	navigation.cell_size = Vector2(32, 32)
-	navigation.offset = Vector2(16, 16)
-	navigation.diagonal_mode = AStarGrid2D.DIAGONAL_MODE_ONLY_IF_NO_OBSTACLES
+	var columns := ceili(world_size.x / TILE_SIZE)
+	var rows := ceili(world_size.y / TILE_SIZE)
+	navigation.region = Rect2i(Vector2i.ZERO, Vector2i(columns, rows))
+	navigation.cell_size = Vector2(TILE_SIZE, TILE_SIZE)
+	# AStar points sit on cell centers so the player never walks tile corners.
+	navigation.offset = Vector2(TILE_SIZE * 0.5, TILE_SIZE * 0.5)
+	navigation.diagonal_mode = AStarGrid2D.DIAGONAL_MODE_NEVER
 	navigation.update()
 
 func _world_to_cell(world_position: Vector2) -> Vector2i:
-	var relative := world_position - navigation.offset
 	return Vector2i(
-		floori(relative.x / navigation.cell_size.x),
-		floori(relative.y / navigation.cell_size.y)
+		floori(world_position.x / navigation.cell_size.x),
+		floori(world_position.y / navigation.cell_size.y)
 	)
+
+func _cell_to_world(cell_id: Vector2i) -> Vector2:
+	return navigation.get_point_position(cell_id)
 
 func _input(event: InputEvent) -> void:
 	var hovered := get_viewport().gui_get_hovered_control()
@@ -57,50 +75,64 @@ func _input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 
 func _move_player_to(destination: Vector2) -> void:
-	if destination.x < 0.0 or destination.y < 0.0 or destination.x >= WORLD_SIZE.x or destination.y >= WORLD_SIZE.y:
+	if destination.x < 0.0 or destination.y < 0.0 or destination.x >= world_size.x or destination.y >= world_size.y:
 		return
 	for item in npcs:
 		var npc: Node2D = item["node"]
-		if destination.distance_to(npc.position) < 24.0:
+		if destination.distance_to(npc.global_position) < 28.0:
+			_interact_with_npc(item)
 			return
 	var target_id: Vector2i = _world_to_cell(destination)
-	target_id = _nearest_walkable_cell(target_id)
-	if target_id.x < 0:
-		return
-	var start_id: Vector2i = _world_to_cell(player.position)
+	var start_id: Vector2i = _world_to_cell(player.global_position)
 	if navigation.is_point_solid(start_id):
 		start_id = _nearest_walkable_cell(start_id)
 	if start_id.x < 0:
 		return
+	if navigation.is_point_solid(target_id):
+		target_id = _nearest_walkable_cell(target_id, start_id)
+	if target_id.x < 0:
+		return
 	var path := navigation.get_point_path(start_id, target_id)
 	if path.is_empty():
 		return
-	active_route = path
+	_set_active_route(path)
 	player.set_move_path(path)
+
+func _set_active_route(path: PackedVector2Array) -> void:
+	active_route = path
+	var route_preview := get_node_or_null("Navigation/PathPreview")
+	if route_preview != null and route_preview.has_method("set_path"):
+		route_preview.call("set_path", path)
 	queue_redraw()
 
-func _nearest_walkable_cell(origin: Vector2i) -> Vector2i:
-	for radius in range(0, 8):
-		for y in range(origin.y - radius, origin.y + radius + 1):
-			for x in range(origin.x - radius, origin.x + radius + 1):
-				var candidate := Vector2i(x, y)
-				if not navigation.is_in_boundsv(candidate):
-					continue
-				if maxi(abs(x - origin.x), abs(y - origin.y)) != radius:
-					continue
-				if not navigation.is_point_solid(candidate):
-					return candidate
-	return Vector2i(-1, -1)
+func _nearest_walkable_cell(origin: Vector2i, reachable_from: Vector2i = Vector2i(-1, -1)) -> Vector2i:
+	var best := Vector2i(-1, -1)
+	var best_distance := INF
+	for y in range(maxi(0, origin.y - 8), mini(navigation.region.size.y, origin.y + 9)):
+		for x in range(maxi(0, origin.x - 8), mini(navigation.region.size.x, origin.x + 9)):
+			var candidate := Vector2i(x, y)
+			if navigation.is_point_solid(candidate):
+				continue
+			if reachable_from.x >= 0 and navigation.get_id_path(reachable_from, candidate).is_empty():
+				continue
+			var distance := _cell_to_world(candidate).distance_squared_to(_cell_to_world(origin))
+			if distance < best_distance:
+				best_distance = distance
+				best = candidate
+	return best
 
 func _create_world_collisions() -> void:
-	_add_wall(Rect2(-40, -40, 1980, 40))
-	_add_wall(Rect2(-40, 1200, 1980, 40))
-	_add_wall(Rect2(-40, 0, 40, 1200))
-	_add_wall(Rect2(1900, 0, 40, 1200))
+	_add_outer_boundaries()
 	_add_wall(Rect2(250, 160, 260, 150))
 	_add_wall(Rect2(800, 150, 330, 190))
 	_add_wall(Rect2(300, 760, 390, 170))
 	_add_wall(Rect2(1110, 820, 350, 180))
+
+func _add_outer_boundaries() -> void:
+	_add_wall(Rect2(-32, -32, world_size.x + 64.0, 32))
+	_add_wall(Rect2(-32, world_size.y, world_size.x + 64.0, 32))
+	_add_wall(Rect2(-32, 0, 32, world_size.y))
+	_add_wall(Rect2(world_size.x, 0, 32, world_size.y))
 
 func _add_wall(rect: Rect2) -> void:
 	var body := StaticBody2D.new()
@@ -112,23 +144,55 @@ func _add_wall(rect: Rect2) -> void:
 	shape.size = rect.size
 	collision.shape = shape
 	body.add_child(collision)
-	add_child(body)
+	var collision_parent := get_node_or_null("CollisionLayer")
+	if collision_parent == null:
+		add_child(body)
+	else:
+		collision_parent.add_child(body)
 	walls.append(body)
 	var blocked := rect.grow(14.0)
-	for y in range(38):
-		for x in range(60):
+	var region := navigation.region
+	for y in range(region.position.y, region.end.y):
+		for x in range(region.position.x, region.end.x):
 			var cell_id := Vector2i(x, y)
-			if blocked.has_point(navigation.get_point_position(cell_id)):
+			if blocked.has_point(_cell_to_world(cell_id)):
 				navigation.set_point_solid(cell_id, true)
 
+func _npc_data() -> Array:
+	return NPC_DATA
+
 func _create_npcs() -> void:
-	for data in NPC_DATA:
+	for data in _npc_data():
 		var npc := Node2D.new()
+		npc.name = str(data.get("id", "NPC"))
 		npc.position = data["position"]
+		npc.set_meta("npc_id", str(data.get("id", "npc")))
+		npc.set_meta("npc_role", str(data.get("role", "quest")))
 		npc.set_meta("npc_name", data["name"])
 		npc.set_meta("dialogue", data["dialogue"])
-		add_child(npc)
-		npcs.append({"node": npc, "name": data["name"], "dialogue": data["dialogue"]})
+		var npc_parent := actors_root.get_node_or_null("NPCs")
+		if npc_parent == null:
+			npc_parent = actors_root
+		npc_parent.add_child(npc)
+		if data.has("sprite_cell"):
+			var visual := Sprite2D.new()
+			visual.texture = load("res://assets/characters/npcs/village_characters_temporary.png")
+			visual.region_enabled = true
+			var sprite_cell: Vector2i = data["sprite_cell"]
+			visual.region_rect = Rect2(Vector2(sprite_cell * 32), Vector2(32, 32))
+			visual.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+			npc.add_child(visual)
+		npcs.append({
+			"node": npc,
+			"id": str(data.get("id", "npc")),
+			"role": str(data.get("role", "quest")),
+			"name": data["name"],
+			"dialogue": data["dialogue"]
+		})
+
+func _interact_with_npc(item: Dictionary) -> void:
+	npc_interaction_requested.emit(str(item.get("id", "npc")), str(item.get("role", "quest")))
+	hud.show_dialogue(str(item["name"]), str(item["dialogue"]))
 
 func _nearest_npc() -> Dictionary:
 	var best: Dictionary = {}
@@ -144,27 +208,26 @@ func _nearest_npc() -> Dictionary:
 func _on_interact_requested() -> void:
 	var nearby := _nearest_npc()
 	if not nearby.is_empty():
-		hud.show_dialogue(str(nearby["name"]), str(nearby["dialogue"]))
-	elif EXIT_RECT.has_point(player.position):
+		_interact_with_npc(nearby)
+	elif exit_rect.has_point(player.position):
 		hud.show_dialogue("星河村", "通往星河平原的道路尚未開放。下一個版本將接上村外地圖與戰鬥入口。")
 
 func _process(_delta: float) -> void:
 	var nearby := _nearest_npc()
 	if not nearby.is_empty():
 		hud.set_prompt("按 E 與 %s 交談" % nearby["name"])
-	elif EXIT_RECT.has_point(player.position):
+	elif exit_rect.has_point(player.position):
 		hud.set_prompt("按 E 查看星河村東側道路")
 	else:
 		hud.set_prompt("")
 	if player.is_moving():
 		queue_redraw()
 	elif not active_route.is_empty():
-		active_route = PackedVector2Array()
-		queue_redraw()
+		_set_active_route(PackedVector2Array())
 
 func _draw() -> void:
 	# Base terrain
-	draw_rect(Rect2(Vector2.ZERO, WORLD_SIZE), Color("#365747"))
+	draw_rect(Rect2(Vector2.ZERO, world_size), Color("#365747"))
 	# Soft grass texture
 	for x in range(28, 1880, 72):
 		for y in range(28, 1170, 68):
@@ -184,7 +247,7 @@ func _draw() -> void:
 	_draw_building(Rect2(300, 760, 390, 170), Color("#ad8769"), "旅人休憩所")
 	_draw_building(Rect2(1110, 820, 350, 180), Color("#789071"), "村莊倉庫")
 	# Exit marker
-	draw_rect(EXIT_RECT, Color(0.48, 0.78, 0.91, 0.12), false, 3.0)
+	draw_rect(exit_rect, Color(0.48, 0.78, 0.91, 0.12), false, 3.0)
 	draw_string(ThemeDB.fallback_font, Vector2(1660, 505), "前往星河平原", HORIZONTAL_ALIGNMENT_LEFT, -1, 19, Color("#f2f6e9"))
 	# NPCs
 	for item in npcs:

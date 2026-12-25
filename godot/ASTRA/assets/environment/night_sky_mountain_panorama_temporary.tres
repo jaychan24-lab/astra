@@ -1,0 +1,8 @@
+[gd_resource type="AtlasTexture" load_steps=2 format=3]
+
+[ext_resource type="Texture2D" path="res://assets/environment/night_sky_mountain_panorama_temporary.png" id="1_panorama"]
+
+[resource]
+atlas = ExtResource("1_panorama")
+region = Rect2(62, 0, 2048, 724)
+margin = Rect2(0, 0, 0, 0)

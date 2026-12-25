@@ -1,0 +1,7 @@
+{
+  "character_id": "PLAYER004",
+  "slots": {
+    "main_hand": {"allowed_types": ["staff"], "asset_directory": "main_hand/"},
+    "off_hand": {"allowed_types": ["magic_book", "talisman"], "asset_directory": "off_hand/"}
+  }
+}

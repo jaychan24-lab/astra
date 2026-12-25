@@ -1,0 +1,42 @@
+{
+  "character_id": "PLAYER001",
+  "slots": {
+    "main_hand": {
+      "allowed_types": [
+        "one_handed_sword"
+      ],
+      "asset_directory": "res://assets/characters/player/PLAYER001/weapon/main_hand/"
+    },
+    "off_hand": {
+      "allowed_types": [
+        "shield",
+        "dagger"
+      ],
+      "asset_directory": "res://assets/characters/player/PLAYER001/weapon/off_hand/"
+    }
+  },
+  "loadouts": {
+    "SwordShield": {
+      "main_hand": "sword",
+      "off_hand": "shield"
+    },
+    "SwordDagger": {
+      "main_hand": "sword",
+      "off_hand": "dagger"
+    }
+  },
+  "rendering": {
+    "separate_layers": true,
+    "shared_frame_size_px": [
+      64,
+      64
+    ],
+    "direction_order": [
+      "down",
+      "left",
+      "right",
+      "up"
+    ],
+    "dagger_slot": "off_hand"
+  }
+}

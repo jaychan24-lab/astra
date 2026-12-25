@@ -1,0 +1,8 @@
+{
+  "character_id": "PLAYER002",
+  "slots": {
+    "main_hand": {"allowed_types": ["one_handed_sword"], "asset_directory": "main_hand/"},
+    "off_hand": {"allowed_types": ["shield", "dagger"], "asset_directory": "off_hand/"}
+  },
+  "dual_wield_visual": "When a one-handed sword and dagger are equipped, render separate main-hand sword and off-hand dagger layers. Dagger remains off_hand."
+}

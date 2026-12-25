@@ -1,0 +1,20 @@
+{
+  "id": "PLAYER002",
+  "role": "swordswoman",
+  "reference": "res://references/characters/PLAYER002_female_dual_swords.png",
+  "identity": {
+    "presentation": "young female swordswoman",
+    "hair": "long black-purple hair, half-up",
+    "clothing": "silver-white eastern cultivation outfit",
+    "ornaments": "ice-blue and silver details",
+    "temperament": "graceful and agile"
+  },
+  "equipment_slots": {
+    "main_hand": ["one_handed_sword"],
+    "off_hand": ["shield", "dagger"]
+  },
+  "concept_weapon_note": "The supplied concept depicts paired swords. Keep the concept unchanged as reference; production equipment follows the revised one-handed sword + independent off-hand rule.",
+  "animation_spec": "res://assets/characters/player/animation_spec.md",
+  "asset_status": "architecture_ready_sprite_art_pending",
+  "integrated_into_active_player": false
+}
