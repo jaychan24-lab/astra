@@ -39,6 +39,7 @@ func _build_hud() -> void:
 	crest.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	crest.add_theme_font_size_override("font_size", 30)
 	crest.add_theme_color_override("font_color", Color("#f2d27d"))
+	_use_drawn_star_on_web(crest, 13.0)
 	top_panel.add_child(crest)
 
 	var title := Label.new()
@@ -162,6 +163,7 @@ func _build_hud() -> void:
 	dialogue_crest.text = "✦"
 	dialogue_crest.add_theme_font_size_override("font_size", 24)
 	dialogue_crest.add_theme_color_override("font_color", Color("#f2d27d"))
+	_use_drawn_star_on_web(dialogue_crest, 10.0)
 	dialogue_panel.add_child(dialogue_crest)
 
 	dialogue_title = Label.new()
@@ -261,6 +263,20 @@ func _panel_style(fill: Color, border: Color, border_width: int, radius: int) ->
 	style.content_margin_top = 8
 	style.content_margin_bottom = 8
 	return style
+
+func _use_drawn_star_on_web(label: Label, radius: float) -> void:
+	# The bundled font has no star glyph and browsers offer no system font fallback.
+	if not OS.has_feature("web"):
+		return
+	label.text = ""
+	var points := PackedVector2Array()
+	for i in 8:
+		var reach := radius if i % 2 == 0 else radius * 0.32
+		points.append(label.size * 0.5 + Vector2.UP.rotated(TAU * i / 8.0) * reach)
+	var star := Polygon2D.new()
+	star.polygon = points
+	star.color = Color("#f2d27d")
+	label.add_child(star)
 
 func _style_button(button: Button) -> void:
 	button.add_theme_stylebox_override("normal", _panel_style(Color("#243650"), Color("#d6b96d"), 2, 3))

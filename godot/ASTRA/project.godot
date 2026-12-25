@@ -34,6 +34,7 @@ window/size/window_width_override=720
 window/size/window_height_override=1280
 window/stretch/mode="canvas_items"
 window/stretch/scale_mode="integer"
+window/stretch/scale_mode.web="fractional"
 
 [editor_plugins]
 

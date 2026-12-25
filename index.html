@@ -1,437 +1,220 @@
-<!doctype html>
-<html lang="zh-Hant">
-<head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>失落的星界｜星河村</title>
-<style>
-:root{--ink:#f4f0df;--panel:rgba(18,31,39,.94);--gold:#ead29a;--line:#b8a77e;--mint:#a6c8b5}
-*{box-sizing:border-box}
-html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101a20;color:var(--ink);font-family:system-ui,-apple-system,"Noto Sans TC",sans-serif}
-#wrap{position:relative;width:100%;height:100%;display:grid;place-items:center;background:radial-gradient(ellipse at center,#344c4b 0%,#15242b 72%,#0c151b 100%)}
-canvas#game{display:block;width:min(100vw,177.7778vh);height:min(56.25vw,100vh);image-rendering:pixelated;background:#7f9a70;box-shadow:0 16px 70px #0009;outline:1px solid #b4aa8270}
-.hud{position:absolute;inset:0;pointer-events:none}
-.top{position:absolute;left:2.2%;top:2.8%;width:300px;padding:12px 15px 13px 17px;border:1px solid #c4b68a99;border-radius:5px;background:linear-gradient(140deg,rgba(18,34,42,.96),rgba(28,48,50,.9));box-shadow:0 7px 26px #0006;backdrop-filter:blur(8px)}
-.brand-row{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
-.title{font-weight:850;letter-spacing:.14em;font-size:20px;color:#f2e5c5;text-shadow:0 2px 8px #0008}
-.sub{font-size:10px;letter-spacing:.11em;color:#b7cbbd;margin-top:3px}
-.level{font-size:11px;color:#f0d79d;border:1px solid #a38f66;padding:3px 6px;white-space:nowrap}
-.status{display:grid;grid-template-columns:33px 1fr;gap:8px;align-items:center;margin-top:10px}
-.portrait-mini{width:32px;height:32px;border:1px solid #c6b486;background:linear-gradient(145deg,#7197a1,#263d4b);display:grid;place-items:center;color:#f2dbac;font-size:15px}
-.bars{display:grid;gap:5px}
-.barline{display:flex;align-items:center;gap:6px;font-size:10px;color:#e8e2cd}
-.bar{height:7px;flex:1;background:#121f23;border:1px solid #8c8a70;padding:1px}
-.bar>i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#9d423d,#e98d6c)}
-.bar.exp>i{background:linear-gradient(90deg,#9274b8,#d5b6e8)}
-.quest-panel{position:absolute;left:2.2%;top:17.5%;width:300px;padding:12px 14px 14px;border:1px solid #b9a87c;border-left:3px solid #d8bd83;border-radius:4px;background:linear-gradient(145deg,rgba(19,34,39,.92),rgba(33,49,46,.9));box-shadow:0 6px 22px #0005}
-.panel-kicker{font-size:9px;letter-spacing:.2em;color:#b7c8ad}
-.quest-title{font-size:14px;font-weight:750;color:#f1d9a7;margin:4px 0 9px}
-.quest-line{display:flex;gap:8px;align-items:flex-start;font-size:12px;line-height:1.6;color:#e5e3d1}
-.quest-bullet{color:#e7cb8f;font-size:14px;line-height:1.35}
-.quest-progress{font-size:10px;color:#aebfae;text-align:right;margin-top:6px}
-.minimap-panel{position:absolute;right:2.2%;top:2.8%;width:178px;padding:7px;border:1px solid #bca97d;background:linear-gradient(140deg,rgba(18,34,40,.96),rgba(28,47,48,.9));box-shadow:0 7px 25px #0006}
-.mini-head{display:flex;justify-content:space-between;align-items:center;color:#ecd7aa;font-size:11px;letter-spacing:.08em;padding:1px 3px 6px}
-.mini-head span{font-size:9px;color:#a9c7b8}
-#minimap{width:100%;height:auto;display:block;border:1px solid #718777;background:#7f9a70;image-rendering:pixelated}
-.mini-foot{font-size:9px;color:#bbcab6;text-align:right;padding:4px 2px 0}
-.actions{position:absolute;right:2.2%;top:22%;display:flex;gap:8px;pointer-events:auto}
-button{font:inherit;color:#f4ead2;background:linear-gradient(180deg,#38555a,#213c42);border:1px solid #bdad7d;border-radius:4px;padding:9px 16px;cursor:pointer;box-shadow:0 3px 10px #0004;transition:filter .15s,transform .15s}
-button:hover{filter:brightness(1.18);transform:translateY(-1px)}
-button:active{transform:translateY(1px)}
-.prompt{position:absolute;left:50%;bottom:10%;transform:translateX(-50%);background:linear-gradient(90deg,rgba(22,39,43,.96),rgba(31,52,51,.96));border:1px solid #cbb98c;border-radius:4px;padding:9px 20px;color:#f4e2b7;font-size:13px;letter-spacing:.04em;white-space:nowrap;box-shadow:0 4px 18px #0007}
-.controls{position:absolute;left:2.2%;bottom:2.2%;font-size:11px;color:#f3f0df;text-shadow:0 2px 5px #14201b;background:#182b2caa;padding:7px 10px;border-left:2px solid #cbb98c}
-.dialogue,.settings{pointer-events:auto;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(660px,91vw);background:linear-gradient(145deg,rgba(22,38,43,.99),rgba(30,47,48,.99));border:1px solid #c6b486;border-radius:5px;padding:22px 25px;box-shadow:0 18px 60px #000c;z-index:20;display:none}
-.dialogue:before,.settings:before{content:"✦  ASTRA  ✦";display:block;color:#bca97c;font-size:9px;letter-spacing:.3em;margin-bottom:10px}
-.dialogue h2,.settings h2{margin:0 0 12px;color:#f1d8a4;font-size:21px;letter-spacing:.08em}
-.dialogue p{line-height:1.9;margin:0 0 16px;color:#f3eedf}
-.dialogue small{color:#b8c9bc}
-.settings label{display:flex;align-items:center;gap:10px;margin:15px 0}
-.settings p{line-height:1.7}
-#touch{position:absolute;left:3%;bottom:8%;display:none;pointer-events:auto;grid-template-columns:repeat(3,44px);grid-template-rows:repeat(2,44px);gap:4px}
-#touch button{padding:0;background:#1d383be8;border-color:#d1bd8b}
-@media(max-width:760px){
- .top{width:230px;padding:9px 10px}.title{font-size:16px}.sub{font-size:9px}
- .quest-panel{display:none}
- .minimap-panel{width:118px;right:2%;top:2%}
- .mini-head{font-size:9px;padding-bottom:4px}.mini-foot{font-size:8px}
- .actions{right:2%;top:19%}.actions button{padding:7px 10px;font-size:12px}
- .prompt{bottom:23%;font-size:11px;padding:7px 10px;max-width:85vw;white-space:normal;text-align:center}
- .controls{display:none}
+<!DOCTYPE html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8">
+		<meta name="viewport" content="width=device-width, user-scalable=no, initial-scale=1.0">
+		<title>失落的星界</title>
+		<style>
+html, body, #canvas {
+	margin: 0;
+	padding: 0;
+	border: 0;
 }
-@media(pointer:coarse){#touch{display:grid}}
-</style>
-</head>
-<body>
-<div id="wrap">
-<canvas id="game" width="1280" height="720" aria-label="失落的星界星河村遊戲畫面"></canvas>
-<div class="hud">
- <div class="top">
-  <div class="brand-row"><div><div class="title">失落的星界</div><div class="sub">ASTRA · THE LOST REALM</div></div><div class="level">冒險者 Lv.01</div></div>
-  <div class="status"><div class="portrait-mini">✦</div><div class="bars">
-   <div class="barline"><span>HP</span><span>100 / 100</span><div class="bar"><i></i></div></div>
-   <div class="barline"><span>EXP</span><span>0%</span><div class="bar exp"><i style="width:3%"></i></div></div>
-  </div></div>
-  <div class="sub">第一章　・　星河村　・　安全區域</div>
- </div>
- <div class="quest-panel"><div class="panel-kicker">ADVENTURE LOG / 冒險紀錄</div><div class="quest-title">✧ 初來乍到</div><div class="quest-line"><span class="quest-bullet">◆</span><span>與村民交談，認識星河村。<br><span style="color:#b9c8b5">聽聽村民最近遇到的異象。</span></span></div><div class="quest-progress" id="questCount">探索進度　0 / 2</div></div>
- <div class="minimap-panel"><div class="mini-head">星河村 <span>N ↑</span></div><canvas id="minimap" width="164" height="112"></canvas><div class="mini-foot" id="coord">座標 640, 440</div></div>
- <div class="actions"><button id="settingsBtn">⚙ 設定</button></div>
- <div class="prompt" id="prompt">點擊地板格子移動</div>
- <div class="controls">點擊地板格子：自動尋路　・　WASD / 方向鍵：備用移動　・　E：互動　・　Esc：設定</div>
- <div id="dialogue" class="dialogue"><h2 id="speaker"></h2><p id="line"></p><small>按 E、Enter 或點擊「繼續」關閉</small><div style="text-align:right;margin-top:12px"><button id="closeDialogue">繼續</button></div></div>
- <div id="settings" class="settings"><h2>遊戲設定</h2><label><input type="checkbox" id="fullscreen"> 全螢幕</label><label>移動速度 <input type="range" id="speed" min="120" max="340" value="220"></label><p style="color:#b9ced8;font-size:13px">畫面會依瀏覽器視窗自動縮放，點擊地板即可自動尋路。</p><div style="text-align:right"><button id="closeSettings">返回遊戲</button></div></div>
- <div id="touch"><span></span><button data-dir="up">▲</button><span></span><button data-dir="left">◀</button><button data-dir="down">▼</button><button data-dir="right">▶</button></div>
-</div></div>
-<script>
-(()=>{
-const canvas=document.getElementById('game'),ctx=canvas.getContext('2d');
-const miniCanvas=document.getElementById('minimap'),miniCtx=miniCanvas.getContext('2d');
-const prompt=document.getElementById('prompt'),dialogue=document.getElementById('dialogue'),settings=document.getElementById('settings');
-const W=1280,H=720,worldW=1900,worldH=1200,TILE=48;
-const player={x:640,y:440,r:12,speed:220,facing:{x:0,y:1},moving:false};
-let movePath=[],hoverTile=null,visualClock=0;
-const npcs=[
-{x:720,y:380,name:'村民・米菈',kind:'mira',met:false,text:'最近夜裡的星光變得很奇怪……村外的古老遺跡，似乎又有光芒了。'},
-{x:1130,y:650,name:'見習守衛・洛恩',kind:'guard',met:false,text:'村外有魔物出沒。先熟悉移動方式，再從東側道路離開村莊吧。'}
-];
-const buildings=[
-{x:250,y:160,w:260,h:150,c:'#a77d62',name:'村長家'},
-{x:800,y:150,w:330,h:190,c:'#7593a0',name:'星河商店'},
-{x:300,y:760,w:390,h:170,c:'#ad8769',name:'旅人休憩所'},
-{x:1110,y:820,w:350,h:180,c:'#789071',name:'村莊倉庫'}
-];
-const walls=[{x:250,y:160,w:260,h:150},{x:800,y:150,w:330,h:190},{x:300,y:760,w:390,h:170},{x:1110,y:820,w:350,h:180}];
-const keys=new Set();let last=performance.now(),camera={x:0,y:0},activeDialog=false;
-function seeded(n){const v=Math.sin(n*127.1+311.7)*43758.5453;return v-Math.floor(v)}
-function onRoad(x,y){return (y>=470&&y<=640)||(x>=620&&x<=790)||(x>=1510&&y>=470&&y<=640)}
-function drawGrass(){
-  ctx.fillStyle="#7f9a70";ctx.fillRect(0,0,worldW,worldH);
-  for(let ty=0;ty<Math.ceil(worldH/TILE);ty++)for(let tx=0;tx<Math.ceil(worldW/TILE);tx++){
-    const x=tx*TILE,y=ty*TILE,v=seeded(tx*91+ty*173);
-    ctx.fillStyle=v>.67?"#849f74":(v<.18?"#78936a":"#819b70");ctx.fillRect(x,y,TILE,TILE);
-    if(v>.42){ctx.fillStyle="#a4b58a38";ctx.fillRect(x+8+(v*13|0),y+9,TILE-20,2);ctx.fillStyle="#526f5540";ctx.fillRect(x+13,y+31,TILE-28,2)}
-    if(v>.79){ctx.fillStyle="#d2c89a55";ctx.fillRect(x+29,y+12,3,3);ctx.fillRect(x+33,y+16,2,2)}
-  }
-  // Soft meadow patches, kept off the main paths
-  for(let i=0;i<72;i++){
-    const x=seeded(i+11)*worldW,y=seeded(i+311)*worldH;
-    if(onRoad(x,y))continue;
-    ctx.fillStyle=i%2?"#a7b88925":"#526f5428";ctx.fillRect(x|0,y|0,18+(i%4)*5,3);
-    ctx.fillRect((x+5)|0,(y+4)|0,2,7);
-  }
-  // tiny wildflowers
-  for(let i=0;i<95;i++){
-    const x=20+seeded(i+901)*1850,y=20+seeded(i+1701)*1160;
-    if(onRoad(x,y))continue;
-    const col=i%3===0?"#f0dfb4":(i%3===1?"#e7b9a9":"#d9d6a6");
-    ctx.fillStyle="#e6d6a8";ctx.fillRect(x|0,(y+2)|0,2,2);ctx.fillStyle=col;ctx.fillRect((x-2)|0,y|0,2,2);ctx.fillRect((x+2)|0,y|0,2,2);ctx.fillRect(x|0,(y-2)|0,2,2);
-  }
+
+body {
+	color: white;
+	background-color: black;
+	overflow: hidden;
+	touch-action: none;
 }
-function drawRoads(){
-  // Sand and stone road bed
-  ctx.fillStyle="#bba77f";ctx.fillRect(0,470,worldW,170);ctx.fillRect(620,0,170,worldH);
-  ctx.fillStyle="#a18e6a";ctx.fillRect(0,470,worldW,7);ctx.fillRect(0,633,worldW,7);ctx.fillRect(620,0,7,worldH);ctx.fillRect(783,0,7,worldH);
-  ctx.fillStyle="#d8c69d";ctx.fillRect(0,478,worldW,4);ctx.fillRect(0,627,worldW,4);ctx.fillRect(628,0,4,worldH);ctx.fillRect(775,0,4,worldH);
-  // Individual cobbles
-  for(let y=12;y<worldH;y+=TILE)for(let x=12;x<worldW;x+=TILE){
-    if(!onRoad(x,y))continue;
-    const v=seeded(x*3+y*7),w=31+(v*9|0),h=25+(v*8|0),ox=(v*9|0)-4,oy=(seeded(x+y*5)*7|0)-3;
-    ctx.fillStyle=v>.55?"#c9b58b":(v<.2?"#ac9975":"#bfa982");ctx.fillRect(x-w/2+ox,y-h/2+oy,w,h);
-    ctx.fillStyle="#dfcda7a0";ctx.fillRect(x-w/2+ox+2,y-h/2+oy+2,w-5,2);
-    ctx.fillStyle="#8e8065a0";ctx.fillRect(x-w/2+ox+2,y+h/2+oy-2,w-5,2);
-  }
-  // Roadside grass edge tufts
-  for(let x=16;x<worldW;x+=36){ctx.fillStyle="#647d59";ctx.fillRect(x,458,5,6);ctx.fillRect(x+13,644,4,5)}
-  for(let y=15;y<worldH;y+=38){ctx.fillStyle="#647d59";ctx.fillRect(610,y,5,5);ctx.fillRect(793,y+9,4,5)}
+
+#canvas {
+	display: block;
 }
-function drawPond(){
-  // Irregular shore, shallow water and reflections
-  ctx.beginPath();ctx.ellipse(1430,260,211,128,-.08,0,Math.PI*2);ctx.fillStyle="#586f4c";ctx.fill();
-  ctx.beginPath();ctx.ellipse(1430,255,195,112,-.08,0,Math.PI*2);ctx.fillStyle="#a6a17c";ctx.fill();
-  ctx.beginPath();ctx.ellipse(1430,251,181,99,-.08,0,Math.PI*2);ctx.fillStyle="#4e8587";ctx.fill();
-  ctx.beginPath();ctx.ellipse(1430,247,163,84,-.08,0,Math.PI*2);ctx.fillStyle="#679e9a";ctx.fill();
-  for(let i=0;i<18;i++){
-    const x=1298+seeded(i+81)*265,y=204+seeded(i+181)*82;
-    ctx.fillStyle=i%2?"#b4d0b35b":"#d9d6ae55";ctx.fillRect(x,y,18+(i%4)*4,2);
-  }
-  // Lily pads
-  for(let i=0;i<7;i++){
-    const x=1320+seeded(i+401)*215,y=215+seeded(i+501)*65;
-    ctx.fillStyle="#386f60";ctx.fillRect(x,y,13,7);ctx.fillStyle="#80ad82";ctx.fillRect(x+3,y+1,7,3);
-    ctx.strokeStyle="#d4dba9";ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(x+6,y+2);ctx.lineTo(x+9,y-3);ctx.stroke();
-  }
-  // Star-like glimmers over the water
-  for(let i=0;i<5;i++){
-    const phase=(visualClock*0.8+i*1.7)%6.28, x=1390+Math.cos(phase)*92, y=245+Math.sin(phase*1.3)*38;
-    ctx.globalAlpha=.35+.4*(.5+.5*Math.sin(visualClock*2+i));ctx.fillStyle="#f7efc5";
-    ctx.fillRect(x|0,y|0,3,3);ctx.fillRect((x-3)|0,(y+1)|0,2,1);ctx.fillRect((x+3)|0,(y+1)|0,2,1);
-  }
-  ctx.globalAlpha=1;
+
+#canvas:focus {
+	outline: none;
 }
-function drawTree(x,y,s){
-  const u=s||1;
-  ctx.fillStyle="#28392b55";ctx.fillRect(x-23*u,y+19*u,48*u,10*u);
-  ctx.fillStyle="#765741";ctx.fillRect(x-6*u,y-1*u,13*u,30*u);
-  ctx.fillStyle="#42634b";ctx.fillRect(x-27*u,y-31*u,54*u,42*u);
-  ctx.fillStyle="#547b57";ctx.fillRect(x-22*u,y-39*u,43*u,35*u);
-  ctx.fillStyle="#6f9465";ctx.fillRect(x-13*u,y-43*u,25*u,20*u);
-  ctx.fillStyle="#8ca874";ctx.fillRect(x-9*u,y-38*u,9*u,7*u);
-  ctx.fillStyle="#304c3b";ctx.fillRect(x-30*u,y-12*u,7*u,16*u);ctx.fillRect(x+23*u,y-16*u,7*u,18*u);
+
+#status, #status-splash, #status-progress {
+	position: absolute;
+	left: 0;
+	right: 0;
 }
-function drawBush(x,y){
-  ctx.fillStyle="#3f6749";ctx.fillRect(x-13,y-6,27,14);ctx.fillStyle="#6f9664";ctx.fillRect(x-9,y-11,18,10);
-  ctx.fillStyle="#a6b77b";ctx.fillRect(x-5,y-9,5,3);
+
+#status, #status-splash {
+	top: 0;
+	bottom: 0;
 }
-function drawVillageDecor(){
-  const trees=[[90,130,1.15],[155,350,.9],[90,720,1.05],[175,1030,1.15],[570,120,.9],[1180,105,1.05],[1260,420,.8],[1715,135,1.15],[1810,350,1.05],[1840,760,1.1],[1570,1030,1.1],[930,1080,1.05],[90,1110,.9],[1020,650,.75],[1490,690,.85]];
-  trees.forEach(t=>drawTree(t[0],t[1],t[2]));
-  const bushes=[[565,405],[550,690],[870,710],[1020,390],[1200,690],[1540,420],[1580,780],[710,1020],[250,600],[930,100]];
-  bushes.forEach(p=>drawBush(p[0],p[1]));
-  // Warm lantern posts beside the main road
-  [[570,454],[850,454],[1460,454],[570,654],[850,654],[1460,654]].forEach(p=>{
-    ctx.fillStyle="#4d4436";ctx.fillRect(p[0]-3,p[1]-3,6,23);ctx.fillStyle="#776044";ctx.fillRect(p[0]-8,p[1]-12,16,13);
-    ctx.fillStyle="#f1d59a";ctx.fillRect(p[0]-5,p[1]-9,10,8);ctx.fillStyle="#f7e3aa55";ctx.fillRect(p[0]-10,p[1]-15,20,18);
-  });
-  // Direction sign and flower boxes
-  ctx.fillStyle="#76553b";ctx.fillRect(1640,545,7,55);ctx.fillRect(1617,544,53,22);
-  ctx.fillStyle="#e1ce9d";ctx.fillRect(1620,547,47,15);ctx.fillStyle="#514635";ctx.font="11px sans-serif";ctx.fillText("東側の道",1623,559);
-  buildings.forEach(b=>{
-    for(let i=0;i<3;i++){ctx.fillStyle=i%2?"#638c65":"#d5bd83";ctx.fillRect(b.x+32+i*13,b.y+b.h+28,7,4)}
-  });
+
+#status {
+	background-color: #242424;
+	display: flex;
+	flex-direction: column;
+	justify-content: center;
+	align-items: center;
+	visibility: hidden;
 }
-function drawAmbientParticles(){
-  for(let i=0;i<18;i++){
-    const x=(i*127+visualClock*(9+i%4)*((i%2)?1:-1)+worldW*2)%worldW;
-    const y=(i*73+Math.sin(visualClock*.65+i*2)*25+worldH)%worldH;
-    if(onRoad(x,y))continue;
-    ctx.globalAlpha=.22+.24*(.5+.5*Math.sin(visualClock*2+i));
-    ctx.fillStyle=i%3===0?"#f3d8b9":(i%3===1?"#e4c68c":"#d4e0bd");
-    ctx.fillRect(Math.round(x),Math.round(y),3,2);
-  }
-  ctx.globalAlpha=1;
+
+#status-splash {
+	max-height: 100%;
+	max-width: 100%;
+	margin: auto;
 }
-function drawMinimap(){
-  if(!miniCtx)return;
-  const mw=miniCanvas.width,mh=miniCanvas.height;
-  miniCtx.clearRect(0,0,mw,mh);miniCtx.fillStyle="#7c986e";miniCtx.fillRect(0,0,mw,mh);
-  miniCtx.fillStyle="#b7a47b";miniCtx.fillRect(0,mh*.39,mw,mh*.15);miniCtx.fillRect(mw*.32,0,mw*.09,mh);
-  miniCtx.fillStyle="#568d8b";miniCtx.beginPath();miniCtx.ellipse(mw*.75,mh*.19,mw*.105,mh*.10,0,0,Math.PI*2);miniCtx.fill();
-  miniCtx.fillStyle="#8d795d";
-  miniCtx.fillRect(mw*.13,mh*.11,mw*.15,mh*.13);miniCtx.fillRect(mw*.44,mh*.10,mw*.18,mh*.17);
-  miniCtx.fillRect(mw*.16,mh*.70,mw*.20,mh*.16);miniCtx.fillRect(mw*.59,mh*.75,mw*.20,mh*.16);
-  miniCtx.fillStyle="#44634b";
-  [[.08,.15],[.09,.55],[.50,.06],[.90,.34],[.89,.78],[.47,.93],[.73,.91]].forEach(p=>{miniCtx.fillRect(p[0]*mw,p[1]*mh,5,5)});
-  const px=player.x/worldW*mw,py=player.y/worldH*mh;
-  miniCtx.fillStyle="#f2dba1";miniCtx.beginPath();miniCtx.arc(px,py,4,0,Math.PI*2);miniCtx.fill();
-  miniCtx.strokeStyle="#fff5d6";miniCtx.lineWidth=1;miniCtx.beginPath();miniCtx.arc(px,py,6,0,Math.PI*2);miniCtx.stroke();
-  const c=document.getElementById("coord");if(c)c.textContent="座標　"+Math.round(player.x)+", "+Math.round(player.y);
+
+#status-splash.show-image--false {
+	display: none;
 }
-function updateQuestUI(){
-  const count=npcs.filter(n=>n.met).length,el=document.getElementById("questCount");
-  if(el)el.textContent="探索進度　"+count+" / 2";
+
+#status-splash.fullsize--true {
+	height: 100%;
+	width: 100%;
+	object-fit: contain;
 }
-function drawBuilding(b){
-  const x=b.x,y=b.y,w=b.w,h=b.h;
-  // Ground shadow and stone foundation
-  ctx.fillStyle="#26382d55";ctx.fillRect(x-8,y+h+10,w+16,22);
-  ctx.fillStyle="#7d7660";ctx.fillRect(x+5,y+h-2,w-10,20);
-  ctx.fillStyle="#a89b78";ctx.fillRect(x+10,y+h+2,w-20,8);
-  // Main plaster walls
-  ctx.fillStyle="#e1d2ad";ctx.fillRect(x+13,y+27,w-26,h-4);
-  ctx.fillStyle=b.c;ctx.fillRect(x+19,y+34,w-38,h-20);
-  ctx.fillStyle="#f0dfbd";ctx.fillRect(x+24,y+40,w-48,h-31);
-  // Timber framing
-  ctx.fillStyle="#654b3d";
-  ctx.fillRect(x+17,y+29,9,h-4);ctx.fillRect(x+w-26,y+29,9,h-4);
-  ctx.fillRect(x+17,y+54,w-34,7);
-  ctx.fillRect(x+17,y+h-19,w-34,7);
-  // Roof silhouette
-  ctx.beginPath();ctx.moveTo(x-21,y+42);ctx.lineTo(x+w/2,y-47);ctx.lineTo(x+w+21,y+42);ctx.lineTo(x+w+8,y+47);ctx.lineTo(x+w/2,y-31);ctx.lineTo(x-8,y+47);ctx.closePath();
-  ctx.fillStyle="#394b4d";ctx.fill();
-  ctx.beginPath();ctx.moveTo(x-16,y+36);ctx.lineTo(x+w/2,y-39);ctx.lineTo(x+w+16,y+36);ctx.lineTo(x+w+7,y+40);ctx.lineTo(x+w/2,y-27);ctx.lineTo(x-7,y+40);ctx.closePath();
-  ctx.fillStyle="#6e6560";ctx.fill();
-  // Rows of roof tiles
-  ctx.strokeStyle="#9b8870";ctx.lineWidth=2;
-  for(let row=0;row<4;row++){
-    const yy=y-20+row*15, inset=20+row*18;
-    ctx.beginPath();ctx.moveTo(x+inset,yy+18);ctx.lineTo(x+w/2,yy-18+row*5);ctx.lineTo(x+w-inset,yy+18);ctx.stroke();
-  }
-  ctx.strokeStyle="#4a4944";ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(x-18,y+40);ctx.lineTo(x+w/2,y-43);ctx.lineTo(x+w+18,y+40);ctx.stroke();
-  // Windows
-  const wy=y+91;
-  for(const wx of [x+42,x+w-82]){
-    ctx.fillStyle="#5b493d";ctx.fillRect(wx-4,wy-4,48,48);
-    ctx.fillStyle="#90b5b0";ctx.fillRect(wx,wy,40,40);
-    ctx.fillStyle="#d7d3ad";ctx.fillRect(wx+18,wy,4,40);ctx.fillRect(wx,wy+18,40,4);
-    ctx.fillStyle="#6d5140";ctx.fillRect(wx-8,wy-8,56,5);ctx.fillRect(wx-8,wy+42,56,5);
-  }
-  // Door and front step
-  const dx=x+w/2-25,dy=y+h-55;
-  ctx.fillStyle="#47372f";ctx.fillRect(dx-5,dy-5,60,64);
-  ctx.fillStyle="#805c43";ctx.fillRect(dx,dy,50,59);
-  ctx.fillStyle="#a77c55";ctx.fillRect(dx+6,dy+6,38,48);
-  ctx.fillStyle="#e2c18b";ctx.fillRect(dx+36,dy+30,5,5);
-  ctx.fillStyle="#8c8970";ctx.fillRect(dx-13,y+h+9,76,10);
-  // Small sign board
-  ctx.fillStyle="#493c32";ctx.fillRect(x+w/2-42,y+58,84,24);
-  ctx.fillStyle="#e6d29f";ctx.fillRect(x+w/2-39,y+61,78,18);
-  ctx.fillStyle="#5a4938";ctx.font="bold 13px sans-serif";ctx.textAlign="center";ctx.fillText(b.name,x+w/2,y+75);ctx.textAlign="left";
+
+#status-splash.use-filter--false {
+	image-rendering: pixelated;
 }
-function directionKey(f){
-  if(Math.abs(f.x)>Math.abs(f.y))return f.x<0?"left":"right";
-  return f.y<0?"up":"down";
+
+#status-progress, #status-notice {
+	display: none;
 }
-function drawCharacter(x,y,kind,facing,moving){
-  const t=visualClock,step=moving?Math.sin(t*14):Math.sin(t*2.2)*.18;
-  const bob=moving?Math.abs(Math.sin(t*14))*1.4:Math.sin(t*2.2)*.5;
-  const front=facing==="down",back=facing==="up",side=facing==="left"||facing==="right";
-  const flip=facing==="left";
-  const palette=kind==="player"
-    ?{hair:"#3b3337",skin:"#f0cba5",coat:"#3f5f70",light:"#729dad",dark:"#263f4d",accent:"#d9c18c",boot:"#343b43"}
-    :kind==="mira"
-    ?{hair:"#704a3e",skin:"#f1cdaa",coat:"#4d8278",light:"#91b5a0",dark:"#365e59",accent:"#e6d6ad",boot:"#51433a"}
-    :{hair:"#4a413c",skin:"#e9c39c",coat:"#52677e",light:"#89a1b8",dark:"#34495f",accent:"#e0c27e",boot:"#343a41"};
-  ctx.save();ctx.translate(Math.round(x),Math.round(y+bob));if(flip)ctx.scale(-1,1);
-  // Ground shadow
-  ctx.fillStyle="#1e302866";ctx.fillRect(-14,24,28,5);
-  // Feet animate in alternate steps
-  const stride=moving?Math.round(step*2):0;
-  ctx.fillStyle=palette.boot;
-  ctx.fillRect(-9+stride,18,7,10);ctx.fillRect(3-stride,18,7,10);
-  ctx.fillStyle="#bca47e";ctx.fillRect(-10+stride,26,9,4);ctx.fillRect(2-stride,26,9,4);
-  // Back cloak / tunic
-  ctx.fillStyle=palette.dark;ctx.fillRect(-13,0,26,21);
-  ctx.fillStyle=palette.coat;ctx.fillRect(-11,2,22,17);
-  ctx.fillStyle=palette.light;ctx.fillRect(-8,4,16,10);
-  ctx.fillStyle=palette.accent;ctx.fillRect(-2,3,4,16);
-  // Arms and sleeves
-  ctx.fillStyle=palette.dark;ctx.fillRect(-16,5,5,13);ctx.fillRect(11,5,5,13);
-  ctx.fillStyle=palette.light;ctx.fillRect(-16,8,5,6);ctx.fillRect(11,8,5,6);
-  // Shoulder cape, differentiated for each character
-  if(kind==="player"){
-    ctx.fillStyle="#263f50";ctx.fillRect(-13,12,26,8);ctx.fillStyle="#91b8c1";ctx.fillRect(-12,13,24,3);
-    ctx.fillStyle="#d7bc83";ctx.fillRect(-3,6,6,5);
-    ctx.fillStyle="#866b49";ctx.fillRect(10,10,7,9);
-  }else if(kind==="mira"){
-    ctx.fillStyle="#d5c49a";ctx.fillRect(-12,17,24,4);ctx.fillStyle="#dcb18c";ctx.fillRect(-3,18,6,4);
-  }else{
-    ctx.fillStyle="#d0b36e";ctx.fillRect(-14,2,28,4);ctx.fillStyle="#e9d498";ctx.fillRect(-3,4,6,9);
-  }
-  // Head silhouette and directional face
-  if(back){
-    ctx.fillStyle=palette.hair;ctx.fillRect(-11,-17,22,19);ctx.fillRect(-13,-11,26,10);
-    ctx.fillStyle=kind==="mira"?"#8c5a48":"#665249";ctx.fillRect(-8,-14,16,7);
-  }else{
-    ctx.fillStyle=palette.hair;ctx.fillRect(-11,-17,22,10);ctx.fillRect(-13,-12,5,12);ctx.fillRect(8,-12,5,12);
-    ctx.fillStyle=palette.skin;ctx.fillRect(-9,-12,18,17);
-    if(front){
-      ctx.fillStyle=palette.hair;ctx.fillRect(-9,-15,18,5);ctx.fillRect(-8,-11,4,3);ctx.fillRect(4,-11,4,3);
-      ctx.fillStyle="#3e3936";ctx.fillRect(-6,-5,3,3);ctx.fillRect(3,-5,3,3);
-      ctx.fillStyle="#fff0d5";ctx.fillRect(-5,-6,1,1);ctx.fillRect(4,-6,1,1);
-    }else{
-      ctx.fillStyle=palette.hair;ctx.fillRect(-10,-14,8,16);ctx.fillRect(2,-14,8,16);
-      ctx.fillStyle="#5b463d";ctx.fillRect(-2,-8,4,8);
-    }
-  }
-  // Hair ornament / guard crest
-  if(kind==="mira"){ctx.fillStyle="#e7d7a8";ctx.fillRect(7,-15,5,4);ctx.fillRect(9,-18,2,4)}
-  if(kind==="guard"){ctx.fillStyle="#d8c17f";ctx.fillRect(-4,-20,8,5);ctx.fillStyle="#8fa7b7";ctx.fillRect(-8,-18,16,4)}
-  if(kind==="player"){ctx.fillStyle="#a7c8ce";ctx.fillRect(7,-15,4,4)}
-  ctx.restore();
+
+#status-progress {
+	bottom: 10%;
+	width: 50%;
+	margin: 0 auto;
 }
-function drawNpc(n){
-  drawCharacter(n.x,n.y,n.kind||"guard",directionKey({x:0,y:1}),false);
-  ctx.save();ctx.textAlign="center";ctx.font="14px sans-serif";
-  const label=n.name,w=ctx.measureText(label).width+18;
-  ctx.fillStyle="#1c302be0";ctx.fillRect(n.x-w/2,n.y-48,w,21);
-  ctx.strokeStyle="#d9c58e";ctx.lineWidth=1;ctx.strokeRect(n.x-w/2,n.y-48,w,21);
-  ctx.fillStyle="#f5e8c8";ctx.fillText(label,n.x,n.y-33);
-  if(!n.met){const pulse=1+Math.sin(visualClock*4)*.12;ctx.translate(n.x,n.y-61);ctx.scale(pulse,pulse);
-    ctx.fillStyle="#e2c17b";ctx.beginPath();ctx.arc(0,0,8,0,Math.PI*2);ctx.fill();
-    ctx.fillStyle="#493e2f";ctx.font="bold 12px sans-serif";ctx.fillText("!",0,4)}
-  ctx.restore();
+
+#status-notice {
+	background-color: #5b3943;
+	border-radius: 0.5rem;
+	border: 1px solid #9b3943;
+	color: #e0e0e0;
+	font-family: 'Noto Sans', 'Droid Sans', Arial, sans-serif;
+	line-height: 1.3;
+	margin: 0 2rem;
+	overflow: hidden;
+	padding: 1rem;
+	text-align: center;
+	z-index: 1;
 }
-function drawPlayer(){
-  drawCharacter(player.x,player.y,"player",directionKey(player.facing),player.moving);
-  // Gentle star mark under the player while moving
-  if(player.moving){
-    const pulse=.45+.35*(.5+.5*Math.sin(visualClock*8));
-    ctx.globalAlpha=pulse;ctx.strokeStyle="#e7d6a6";ctx.lineWidth=1.5;
-    ctx.beginPath();ctx.ellipse(player.x,player.y+29,13,3,0,0,Math.PI*2);ctx.stroke();ctx.globalAlpha=1;
-  }
-}
-function draw(){
-  ctx.clearRect(0,0,W,H);ctx.save();ctx.imageSmoothingEnabled=false;ctx.translate(-camera.x,-camera.y);
-  drawGrass();drawRoads();drawPond();drawVillageDecor();
-  buildings.forEach(drawBuilding);
-  drawAmbientParticles();
-  ctx.strokeStyle="#d5c28d";ctx.lineWidth=5;ctx.strokeRect(1680,520,140,150);
-  ctx.strokeStyle="#6c8578";ctx.lineWidth=2;ctx.strokeRect(1687,527,126,136);
-  ctx.fillStyle="#f5e7bf";ctx.font="bold 18px sans-serif";ctx.textAlign="center";ctx.fillText("前往星河平原",1750,505);ctx.textAlign="left";
-  npcs.forEach(drawNpc);
-  if(movePath.length){
-    ctx.strokeStyle="#f2d993";ctx.lineWidth=4;ctx.lineCap="round";ctx.lineJoin="round";ctx.beginPath();
-    movePath.forEach((pt,i)=>{if(i===0)ctx.moveTo(pt.x,pt.y);else ctx.lineTo(pt.x,pt.y)});ctx.stroke();
-    const end=movePath[movePath.length-1];ctx.fillStyle="#f2d99335";ctx.fillRect(Math.floor(end.x/TILE)*TILE,Math.floor(end.y/TILE)*TILE,TILE,TILE);
-    ctx.strokeStyle="#f2d993";ctx.lineWidth=2;ctx.strokeRect(Math.floor(end.x/TILE)*TILE+3,Math.floor(end.y/TILE)*TILE+3,TILE-6,TILE-6);
-  }
-  if(hoverTile){ctx.fillStyle="#eef4d82b";ctx.fillRect(hoverTile.x,hoverTile.y,TILE,TILE);ctx.strokeStyle="#e6dfb0aa";ctx.lineWidth=1;ctx.strokeRect(hoverTile.x,hoverTile.y,TILE,TILE)}
-  drawPlayer();ctx.restore();drawMinimap();
-}
-function nearestNpc(){let found=null,best=76;for(const n of npcs){const d=Math.hypot(player.x-n.x,player.y-n.y);if(d<best){best=d;found=n}}return found}
-function showDialogue(name,text){activeDialog=true;document.getElementById('speaker').textContent=name;document.getElementById('line').textContent=text;dialogue.style.display='block'}
-function closeDialogue(){activeDialog=false;dialogue.style.display='none'}
-function openSettings(){settings.style.display=settings.style.display==='block'?'none':'block'}
-function interact(){if(activeDialog){closeDialogue();return}const n=nearestNpc();if(n){n.met=true;updateQuestUI();showDialogue(n.name,n.text)}else if(player.x>1680&&player.x<1820&&player.y>520&&player.y<670)showDialogue('星河村','通往星河平原的道路尚未開放。下一個版本將接上村外地圖與戰鬥入口。')}
-function collides(x,y){const r=10;if(x<20||y<20||x>worldW-20||y>worldH-20)return true;return walls.some(b=>x+r>b.x&&x-r<b.x+b.w&&y+r>b.y&&y-r<b.y+b.h)}
-function tileCenter(tx,ty){return {x:tx*TILE+TILE/2,y:ty*TILE+TILE/2}}
-function tileBlocked(tx,ty){const x=tx*TILE+TILE/2,y=ty*TILE+TILE/2;if(tx<0||ty<0||x>worldW||y>worldH)return true;const r=13;return walls.some(b=>x+r>b.x&&x-r<b.x+b.w&&y+r>b.y&&y-r<b.y+b.h)}
-function findTilePath(startX,startY,endX,endY){
- const start=startX+','+startY,goal=endX+','+endY,queue=[[startX,startY]],prev=new Map([[start,null]]);let found=false;
- while(queue.length){const [x,y]=queue.shift(),key=x+','+y;if(key===goal){found=true;break}
-  for(const [nx,ny] of [[x+1,y],[x-1,y],[x,y+1],[x,y-1]]){const nk=nx+','+ny;if(prev.has(nk)||tileBlocked(nx,ny))continue;prev.set(nk,key);queue.push([nx,ny])}}
- if(!found)return [];const path=[];let cur=goal;while(cur){const [x,y]=cur.split(',').map(Number);path.push(tileCenter(x,y));cur=prev.get(cur)}path.reverse();return path;
-}
-function setClickDestination(screenX,screenY){if(activeDialog||settings.style.display==='block')return;const wx=screenX+camera.x,wy=screenY+camera.y,tx=Math.floor(wx/TILE),ty=Math.floor(wy/TILE);if(tileBlocked(tx,ty))return;const sx=Math.floor(player.x/TILE),sy=Math.floor(player.y/TILE),path=findTilePath(sx,sy,tx,ty);if(path.length>1)movePath=path.slice(1)}
-canvas.addEventListener('pointermove',e=>{const rect=canvas.getBoundingClientRect(),wx=(e.clientX-rect.left)*W/rect.width+camera.x,wy=(e.clientY-rect.top)*H/rect.height+camera.y;hoverTile={x:Math.floor(wx/TILE)*TILE,y:Math.floor(wy/TILE)*TILE}});
-canvas.addEventListener('pointerleave',()=>hoverTile=null);
-canvas.addEventListener('pointerdown',e=>{if(e.button!==0)return;const rect=canvas.getBoundingClientRect(),sx=(e.clientX-rect.left)*W/rect.width,sy=(e.clientY-rect.top)*H/rect.height;setClickDestination(sx,sy)});
-function update(dt){
-  visualClock+=dt;player.moving=false;
-  if(activeDialog||settings.style.display==='block')return;
-  let dx=0,dy=0;
-  if(keys.has('w')||keys.has('arrowup'))dy--;
-  if(keys.has('s')||keys.has('arrowdown'))dy++;
-  if(keys.has('a')||keys.has('arrowleft'))dx--;
-  if(keys.has('d')||keys.has('arrowright'))dx++;
-  if(dx||dy){
-    movePath=[];const len=Math.hypot(dx,dy);dx/=len;dy/=len;player.facing={x:dx,y:dy};
-    const nx=player.x+dx*player.speed*dt,ny=player.y+dy*player.speed*dt;
-    if(!collides(nx,player.y))player.x=nx;
-    if(!collides(player.x,ny))player.y=ny;
-    player.moving=true;
-  }else if(movePath.length){
-    const target=movePath[0],vx=target.x-player.x,vy=target.y-player.y,dist=Math.hypot(vx,vy);
-    if(dist<3){player.x=target.x;player.y=target.y;movePath.shift()}
-    else{
-      const step=Math.min(dist,player.speed*dt),nx=player.x+vx/dist*step,ny=player.y+vy/dist*step;
-      if(!collides(nx,player.y))player.x=nx;
-      if(!collides(player.x,ny))player.y=ny;
-      player.facing={x:vx/dist,y:vy/dist};player.moving=true;
-    }
-  }
-  camera.x=Math.max(0,Math.min(worldW-W,player.x-W/2));
-  camera.y=Math.max(0,Math.min(worldH-H,player.y-H/2));
-  const n=nearestNpc();
-  prompt.textContent=n?'按 E 與 '+n.name+' 交談':((player.x>1680&&player.x<1820&&player.y>520&&player.y<670)?'按 E 查看星河村東側道路':'點擊地板格子移動　・　E 互動');
-}
-function loop(now){const dt=Math.min((now-last)/1000,.04);last=now;update(dt);draw();requestAnimationFrame(loop)}
-window.addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(['arrowup','arrowdown','arrowleft','arrowright',' '].includes(k))e.preventDefault();keys.add(k);if(['e','enter',' '].includes(k)&&!e.repeat)interact();if(k==='escape')openSettings()});
-window.addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));
-document.getElementById('settingsBtn').onclick=openSettings;document.getElementById('closeSettings').onclick=openSettings;document.getElementById('closeDialogue').onclick=closeDialogue;
-document.getElementById('fullscreen').onchange=e=>{if(e.target.checked)document.documentElement.requestFullscreen?.();else document.exitFullscreen?.()};
-document.getElementById('speed').oninput=e=>player.speed=Number(e.target.value);
-document.querySelectorAll('#touch button').forEach(b=>{const map={up:'w',down:'s',left:'a',right:'d'},k=map[b.dataset.dir];b.addEventListener('pointerdown',e=>{e.preventDefault();keys.add(k)});['pointerup','pointerleave','pointercancel'].forEach(ev=>b.addEventListener(ev,()=>keys.delete(k)))});
-requestAnimationFrame(loop);
-})();
-</script>
-</body></html>
+		</style>
+		<link id="-gd-engine-icon" rel="icon" type="image/png" href="index.icon.png" />
+<link rel="apple-touch-icon" href="index.apple-touch-icon.png"/>
+
+	</head>
+	<body>
+		<canvas id="canvas">
+			Your browser does not support the canvas tag.
+		</canvas>
+
+		<noscript>
+			Your browser does not support JavaScript.
+		</noscript>
+
+		<div id="status">
+			<img id="status-splash" class="show-image--true fullsize--true use-filter--true" src="index.png" alt="">
+			<progress id="status-progress"></progress>
+			<div id="status-notice"></div>
+		</div>
+
+		<script src="index.js"></script>
+		<script>
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":5821860,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+const GODOT_THREADS_ENABLED = false;
+const engine = new Engine(GODOT_CONFIG);
+
+(function () {
+	const statusOverlay = document.getElementById('status');
+	const statusProgress = document.getElementById('status-progress');
+	const statusNotice = document.getElementById('status-notice');
+
+	let initializing = true;
+	let statusMode = '';
+
+	function setStatusMode(mode) {
+		if (statusMode === mode || !initializing) {
+			return;
+		}
+		if (mode === 'hidden') {
+			statusOverlay.remove();
+			initializing = false;
+			return;
+		}
+		statusOverlay.style.visibility = 'visible';
+		statusProgress.style.display = mode === 'progress' ? 'block' : 'none';
+		statusNotice.style.display = mode === 'notice' ? 'block' : 'none';
+		statusMode = mode;
+	}
+
+	function setStatusNotice(text) {
+		while (statusNotice.lastChild) {
+			statusNotice.removeChild(statusNotice.lastChild);
+		}
+		const lines = text.split('\n');
+		lines.forEach((line) => {
+			statusNotice.appendChild(document.createTextNode(line));
+			statusNotice.appendChild(document.createElement('br'));
+		});
+	}
+
+	function displayFailureNotice(err) {
+		console.error(err);
+		if (err instanceof Error) {
+			setStatusNotice(err.message);
+		} else if (typeof err === 'string') {
+			setStatusNotice(err);
+		} else {
+			setStatusNotice('An unknown error occurred.');
+		}
+		setStatusMode('notice');
+		initializing = false;
+	}
+
+	const missing = Engine.getMissingFeatures({
+		threads: GODOT_THREADS_ENABLED,
+	});
+
+	if (missing.length !== 0) {
+		if (GODOT_CONFIG['serviceWorker'] && GODOT_CONFIG['ensureCrossOriginIsolationHeaders'] && 'serviceWorker' in navigator) {
+			let serviceWorkerRegistrationPromise;
+			try {
+				serviceWorkerRegistrationPromise = navigator.serviceWorker.getRegistration();
+			} catch (err) {
+				serviceWorkerRegistrationPromise = Promise.reject(new Error('Service worker registration failed.'));
+			}
+			// There's a chance that installing the service worker would fix the issue
+			Promise.race([
+				serviceWorkerRegistrationPromise.then((registration) => {
+					if (registration != null) {
+						return Promise.reject(new Error('Service worker already exists.'));
+					}
+					return registration;
+				}).then(() => engine.installServiceWorker()),
+				// For some reason, `getRegistration()` can stall
+				new Promise((resolve) => {
+					setTimeout(() => resolve(), 2000);
+				}),
+			]).then(() => {
+				// Reload if there was no error.
+				window.location.reload();
+			}).catch((err) => {
+				console.error('Error while registering service worker:', err);
+			});
+		} else {
+			// Display the message as usual
+			const missingMsg = 'Error\nThe following features required to run Godot projects on the Web are missing:\n';
+			displayFailureNotice(missingMsg + missing.join('\n'));
+		}
+	} else {
+		setStatusMode('progress');
+		engine.startGame({
+			'onProgress': function (current, total) {
+				if (current > 0 && total > 0) {
+					statusProgress.value = current;
+					statusProgress.max = total;
+				} else {
+					statusProgress.removeAttribute('value');
+					statusProgress.removeAttribute('max');
+				}
+			},
+		}).then(() => {
+			setStatusMode('hidden');
+		}, displayFailureNotice);
+	}
+}());
+		</script>
+	</body>
+</html>
+
